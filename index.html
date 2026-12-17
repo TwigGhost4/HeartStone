@@ -1,0 +1,714 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#101a1b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="hearthbound-icon.svg" type="image/svg+xml"><title>Hearthbound — The Living Kingdom</title><link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--gold:#d8bd72;--gold2:#9c7739;--ink:#111b1c;--cream:#f0dfad;--muted:#c4b58c}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#101719;color:var(--cream);font-family:Georgia,'Times New Roman',serif;overflow:hidden}
+body{background:linear-gradient(180deg,#1c3341 0%,#24343a 32%,#171d1c 100%)}
+#app{height:100dvh;max-width:760px;margin:auto;position:relative;overflow:hidden;background:
+radial-gradient(ellipse at 50% 38%,#a9a18a30 0,transparent 34%),
+linear-gradient(180deg,#385467 0%,#263d49 34%,#25322c 65%,#111817 100%)}
+#app:before{content:"";position:absolute;inset:0;background:
+linear-gradient(90deg,#101719d9 0%,transparent 19%,transparent 82%,#101719b8 100%),
+linear-gradient(0deg,#101719 0%,transparent 30%,#0c141b88 100%),
+repeating-linear-gradient(90deg,transparent 0 16%,#ffffff05 16.2% 16.5%);
+}
+.sky{position:absolute;inset:0;background:radial-gradient(ellipse at 52% 25%,#e2b97855,transparent 30%),linear-gradient(180deg,#36566b 0%,#52616a 34%,#35443e 55%,#15201e 100%);filter:saturate(.8)}
+.town{position:absolute;inset:19% 0 0;opacity:.9;background:
+linear-gradient(76deg,transparent 0 9%,#161c1b 9.5% 20%,transparent 20.5%),
+linear-gradient(104deg,transparent 0 71%,#1b211e 71.5% 86%,transparent 86.5%),
+linear-gradient(180deg,transparent 0 43%,#1a2421 43% 100%)}
+.town:before{content:"";position:absolute;left:-8%;right:-8%;top:6%;height:60%;background:
+linear-gradient(90deg,#202522 0 17%,transparent 17% 24%,#272925 24% 39%,transparent 39% 53%,#252a25 53% 70%,transparent 70% 77%,#222722 77% 100%);
+clip-path:polygon(0 18%,14% 0,23% 18%,23% 28%,35% 4%,46% 28%,46% 14%,58% 0,72% 25%,72% 9%,85% 0,100% 25%,100% 100%,0 100%);opacity:.85}
+.town:after{content:"";position:absolute;bottom:0;left:0;right:0;height:45%;background:linear-gradient(165deg,transparent 0 35%,#7b745b33 35.5% 36%,#111918 36.5% 100%);clip-path:polygon(0 0,100% 12%,100% 100%,0 100%)}
+.glow{position:absolute;bottom:12%;left:50%;width:70%;height:26%;transform:translateX(-50%);background:radial-gradient(ellipse,#d6ad5a20,transparent 70%)}
+header{position:absolute;top:0;left:0;right:0;height:74px;display:flex;align-items:center;justify-content:center;z-index:4}
+.brand{font-size:20px;letter-spacing:5px;text-transform:uppercase;color:#f4e6c2;text-shadow:0 2px 8px #000}
+.headerline{position:absolute;left:0;right:0;top:49px;height:2px;background:linear-gradient(90deg,transparent,var(--gold),#fff0bd,var(--gold),transparent)}
+.medallion{position:absolute;top:18px;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle,#ead58a,#8c6b2e);border:2px solid #e5c77b;box-shadow:0 0 0 4px #211b15aa;display:grid;place-items:center;color:#17201d;font-size:22px}
+.menuToggle{position:absolute;right:0;top:17%;z-index:10;border:1px solid var(--gold);border-right:0;border-radius:18px 0 0 18px;background:#10191bd9;color:var(--cream);height:74px;width:37px;font-size:22px}
+#storyCard{position:absolute;z-index:2;left:7%;right:7%;top:15%;bottom:25%;background:linear-gradient(135deg,#10191bdc,#111b1bd1);border-left:1px solid #d3b76b;border-right:1px solid #d3b76b;box-shadow:0 15px 35px #0006;padding:24px 20px 20px;overflow:hidden;display:flex;flex-direction:column}
+#storyCard:before,#storyCard:after{content:"";position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold),#fff0bd,var(--gold),transparent)}
+#storyCard:before{top:0}#storyCard:after{bottom:0}
+#storyContent{overflow:auto;scrollbar-width:none;flex:1;padding:8px 0 18px}
+.entry{font-size:clamp(20px,5.2vw,29px);line-height:1.48;letter-spacing:.2px;margin:0 0 24px;color:#e5d39a;text-shadow:0 2px 3px #000}
+.entry.dm strong{font-weight:bold;color:#f0d47d;margin-right:8px}
+.entry.dialogue{padding-left:0;color:#e7d8a5}
+.entry.you{font-size:clamp(17px,4.4vw,22px);color:#f4e9ca;border-left:2px solid #9e8249;padding-left:13px}
+.divider{height:18px;display:flex;align-items:center;gap:9px;margin:0 -6px 18px}.divider:before,.divider:after{content:"";height:1px;background:linear-gradient(90deg,transparent,#c8a852);flex:1}.divider:after{transform:scaleX(-1)}.divider span{color:#d8ae4f;font-size:23px;text-shadow:0 0 8px #d8ae4f}
+.prompt{position:absolute;bottom:16%;left:0;right:0;text-align:center;z-index:3;color:#f0dca3;font-size:19px;text-shadow:0 2px 4px #000}
+.diamond{display:block;margin:12px auto 0;width:52px;height:52px;transform:rotate(45deg);background:linear-gradient(135deg,#f5d985,#8e5a19 48%,#e9bd57);border:2px solid #f4d37c;box-shadow:0 0 0 4px #151b19,0 0 14px #0009;border-radius:4px}
+.diamond:after{content:"";display:block;position:absolute;inset:8px;border:1px solid #fff0b3}
+#composer{position:absolute;z-index:8;bottom:calc(16% + 68px);left:7%;right:7%;display:none;background:#111a1beF;border:1px solid var(--gold);border-radius:12px;padding:9px;box-shadow:0 8px 20px #0008}
+#composer.show{display:flex;gap:7px}
+#action{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#f4e8c8;font:17px Georgia;padding:8px}
+#action::placeholder{color:#b9a979}
+#send{background:#6b5229;border:1px solid #d7b66c;border-radius:8px;color:#fff1c5;padding:0 14px}
+.bottom{position:absolute;z-index:5;bottom:0;left:0;right:0;padding:0 5% max(13px,env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:center;background:linear-gradient(0deg,#0b1113 0%,#0b1113d9 70%,transparent)}
+.bottom button{flex:1;min-width:0;background:linear-gradient(180deg,#1e2b29,#0d1515);border:1px solid #c3a65c;border-radius:13px 13px 0 0;color:#e9d59a;padding:12px 4px 10px;font:11px Georgia;letter-spacing:1px;text-transform:uppercase;box-shadow:0 -3px 10px #0005}
+.bottom button span{display:block;font-size:18px;margin-bottom:4px}
+.drawer{position:absolute;z-index:9;inset:0 0 0 auto;width:min(84%,340px);background:#111a1bf5;border-left:1px solid var(--gold);transform:translateX(105%);transition:transform .25s;padding:25px 18px;overflow:auto}
+.drawer.open{transform:translateX(0)}.drawer h2{color:var(--gold);font:22px Georgia}.drawer button{background:#26302b;color:#ead9a8;border:1px solid #80683b;border-radius:8px;padding:10px;margin:4px}
+.small{font:13px system-ui;color:#c1b48f;line-height:1.5}
+#toast{position:absolute;z-index:20;top:80px;left:50%;transform:translateX(-50%);background:#121b1beF;border:1px solid var(--gold);border-radius:20px;padding:7px 13px;font:12px system-ui;color:#f0dfad;display:none}
+@media(min-width:600px){#storyCard{left:13%;right:13%;top:14%;bottom:23%;padding:30px 36px}.entry{font-size:29px}.prompt{bottom:15%}}
+</style>
+<style id="hearthbound-storybook-ui">
+/* Hearthbound storybook presentation: immersive, illustrated, and mobile-first */
+html,body{font-family:Georgia,"Times New Roman",serif;background:#101719}
+#app{max-width:760px;background:
+ radial-gradient(ellipse at 50% 42%,#d6b56b20,transparent 43%),
+ linear-gradient(180deg,#263e4a 0%,#182a2d 48%,#111817 100%)}
+#app:before{display:block;background:
+ linear-gradient(90deg,#091111a8 0%,transparent 15%,transparent 85%,#091111a8 100%),
+ linear-gradient(0deg,#0b1111 0%,transparent 25%,#0a121588 100%),
+ radial-gradient(ellipse at 50% 75%,#c39a4a1c,transparent 48%)}
+.sky{display:block;opacity:.95}
+.town{display:block;opacity:1;filter:drop-shadow(0 5px 12px #0008)}
+.glow{display:block}
+header{height:76px;justify-content:center;background:linear-gradient(180deg,#101918b8,transparent)}
+.brand{font:700 18px Georgia,serif;letter-spacing:4px;color:#f2dfaa;text-shadow:0 2px 9px #000}
+.headerline{display:block;top:61px;height:1px}
+.medallion{top:13px;width:49px;height:49px;font-size:21px;box-shadow:0 0 0 3px #211b15aa,0 0 18px #d4b05a33}
+.menuToggle{top:18%;height:66px;width:34px;border-color:#b99a55;background:#10191bdc}
+#storyCard{left:5%;right:5%;top:14%;bottom:27%;padding:23px 19px 18px;background:linear-gradient(135deg,#0d1717c9,#111a19b8);border-left:1px solid #d7bb70;border-right:1px solid #d7bb70;box-shadow:0 14px 38px #0008}
+#storyCard:before,#storyCard:after{display:block;height:1px;background:linear-gradient(90deg,transparent,#9e793b,#f3d88b,#9e793b,transparent)}
+#storyContent{padding:9px 2px 18px;scroll-behavior:smooth}
+.entry{font:clamp(21px,5.5vw,29px)/1.55 Georgia,"Times New Roman",serif;letter-spacing:.15px;color:#ead69c;text-shadow:0 2px 5px #000b;margin:0 0 25px}
+.entry.dm{background:transparent;border:0;border-radius:0;padding:0;color:#ead9ad}
+.entry.dm strong{display:block;font:700 11px Georgia,serif;letter-spacing:3px;color:#d9bd72;margin:0 0 10px}
+.entry.dialogue{padding:0 0 0 13px;border:0;border-left:1px solid #b99a55;color:#f0dfb2}
+.entry.dialogue strong{font:italic 18px Georgia,serif;color:#f0d17e;margin-right:7px}
+.entry.you{font:italic 18px/1.55 Georgia,serif;color:#f5e9c9;background:#17211fc9;border:1px solid #887044;border-left:2px solid #d6b66b;border-radius:2px;padding:12px 15px;margin:0 0 24px 12%}
+.divider{display:flex;height:22px;margin:0 -8px 17px}
+.divider:before,.divider:after{background:linear-gradient(90deg,transparent,#b7954e,#f0d98e);height:1px}
+.divider:after{transform:scaleX(-1)}
+.divider span{color:#f0cf70;font-size:23px;text-shadow:0 0 10px #d4a83c}
+.prompt{display:block;bottom:15%;font:italic 18px Georgia,serif;color:#f0dca3;text-shadow:0 2px 5px #000}
+.diamond{width:54px;height:54px;margin:14px auto 0;background:linear-gradient(135deg,#ffe7a0,#b47a25 48%,#f4ce67);border:2px solid #f5d889;box-shadow:0 0 0 4px #111918,0 0 20px #000b;border-radius:4px;cursor:pointer}
+.diamond:after{inset:7px;border:1px solid #fff0b7}
+#composer{bottom:calc(15% + 72px);left:5%;right:5%;height:51px;border:1px solid #c7a75e;border-radius:3px;background:#101a19ed;padding:4px;box-shadow:0 6px 20px #0009}
+#composer.show{display:flex;gap:6px}
+#action{font:16px Georgia,serif;padding:7px 10px}
+#send{font:15px Georgia,serif;background:linear-gradient(135deg,#d9bd72,#98713a);color:#171711;border:1px solid #f0d58b;border-radius:2px;padding:0 15px}
+.bottom{height:67px;padding:0 5% max(10px,env(safe-area-inset-bottom));gap:7px;background:linear-gradient(0deg,#0b1112 0%,#0b1112e8 75%,transparent)}
+.bottom button{font:11px Georgia,serif;letter-spacing:1px;background:linear-gradient(180deg,#172321,#0d1515);border:1px solid #9f8246;border-bottom:0;border-radius:9px 9px 0 0;color:#e8d39b;padding:8px 3px}
+.bottom button span{font-size:19px;color:#edcf7a}
+.drawer{background:linear-gradient(180deg,#172321f7,#0e1717f9);border-left:1px solid #c6a75c}
+.drawer h2{font:22px Georgia,serif;color:#e8ce83}
+.drawer button{font:14px Georgia,serif;border-radius:3px}
+#toast{font-family:Georgia,serif}
+#frontdoor,#creation{font-family:Georgia,"Times New Roman",serif}
+#frontdoor{background:linear-gradient(180deg,#1b3037,#111817)}
+#frontdoor .hero{min-height:31vh}
+#frontdoor .logo{font:700 clamp(30px,8vw,44px) Georgia,serif;letter-spacing:4px}
+#frontdoor .tag{font:11px Georgia,serif;letter-spacing:2px}
+#frontdoor .menuBtn{font:17px Georgia,serif;border:1px solid #9d8149;border-radius:3px;background:linear-gradient(135deg,#1c2a27,#111918);color:#ead8a8}
+#frontdoor .menuBtn small{font:12px Georgia,serif;color:#c9b98e}
+#frontdoor .subhead,#creation .ctitle,#creation .csection{font-family:Georgia,serif;color:#e4c979}
+#frontdoor .worldCard,#frontdoor .heroCard,#creation .cpanel,#creation .premade{border:1px solid #8c7445;border-radius:3px;background:#172220eF}
+#frontdoor .worldCard b,#frontdoor .heroCard b,#creation .premade b{font:650 17px Georgia,serif;color:#e8d39c}
+#frontdoor .worldCard p,#frontdoor .heroCard p,#creation .intro,#creation .premade span{font:14px/1.55 Georgia,serif;color:#d0c3a1}
+#frontdoor input,#frontdoor select,#frontdoor textarea,#creation .crow select,#creation .crow input,#creation select,#creation .carea{font:15px Georgia,serif;border:1px solid #8c7445;border-radius:3px;background:#111b19;color:#f0dfad}
+#frontdoor .actions button,#frontdoor .cbtn,#creation .cbtn{font:15px Georgia,serif;border-radius:3px}
+#creation{background:linear-gradient(180deg,#111c1bfa,#101817fa),radial-gradient(ellipse at 50% 25%,#80652a33,transparent 65%)}
+#creation .intro{font:14px/1.55 Georgia,serif;color:#d0c3a1}
+#creation .crow{font:14px Georgia,serif}
+#creation .cstat{color:#d3c59e;border-color:#6d6246}
+@media(max-height:700px){#storyCard{top:12%;bottom:29%;padding:15px 15px 12px}.entry{font-size:20px;line-height:1.42;margin-bottom:18px}.prompt{bottom:14%}#composer{bottom:calc(14% + 66px)}}
+@media(min-width:600px){#storyCard{left:10%;right:10%;top:14%;bottom:25%;padding:28px 32px}.entry{font-size:29px}.prompt{bottom:15%}}
+</style></head><body><div id="app">
+<div class="sky"></div><div class="town"></div><div class="glow"></div>
+<header><div class="headerline"></div><div class="brand">Hearthbound</div><div class="medallion"><span>HB</span></div></header>
+<button class="menuToggle" id="menuToggle">‹</button>
+<div id="storyCard"><div class="divider"><span>✧</span></div><div id="storyContent" aria-live="polite"></div><div class="divider"><span>✧</span></div></div>
+<div id="composer"><input id="action" placeholder="What do you do?"><button id="send">Send</button></div>
+<div class="prompt" id="prompt">What do you do next?</div>
+<div class="bottom"><button id="abilities"><span class="hbicon">✺</span>Abilities</button><button id="character"><span class="hbicon">●</span>Character</button><button id="inventory"><span class="hbicon">▦</span>Inventory</button></div>
+
+<section id="heroHub" aria-hidden="true">
+  <div class="hh-shell">
+    <button class="hh-close" id="hhClose" aria-label="Close">×</button>
+    <div class="hh-heading"><div class="hh-kicker">YOUR ADVENTURER</div><h2 id="hhTitle">Character</h2><p id="hhSub">A living record of your journey</p></div>
+    <nav class="hh-tabs" id="hhTabs">
+      <button data-tab="character" class="active">Profile</button>
+      <button data-tab="abilities">Talents</button>
+      <button data-tab="inventory">Pack</button>
+      <button data-tab="equipment">Gear</button>
+    </nav>
+    <div class="hh-content" id="hhContent"></div>
+  </div>
+</section>
+
+<aside class="drawer" id="drawer"><h2 id="drawerTitle">World</h2><div id="drawerBody" class="small"></div>
+<button id="saveGame">Save Adventure</button><button id="returnTitle">Save & Main Menu</button><button id="closeDrawer">Close</button></aside><div id="toast"></div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const cast=[
+{name:"Mara Venn",role:"Innkeeper",traits:"warm, perceptive, guarded",goal:"protect the inn and the people who depend on it",secret:"A sealed letter from the capital lies beneath a loose floorboard.",mood:"welcoming",trust:0,memories:[]},
+{name:"Rowan Vale",role:"Wayfarer",traits:"wry, restless, fiercely loyal",goal:"find the person who vanished on the northern road",secret:"He recognizes the crest on your belongings.",mood:"watchful",trust:0,memories:[]},
+{name:"Tavia Wren",role:"Apprentice healer",traits:"curious, brave, impatient",goal:"prove the old well is poisoning the village",secret:"She has already taken a sample from the well.",mood:"curious",trust:0,memories:[]},
+{name:"Sera",role:"Scholar",traits:"quiet, observant, sharp",goal:"learn why the village bells ring without being touched",secret:"She heard the bells ring beneath the earth.",mood:"thoughtful",trust:0,memories:[]}
+];
+let state={day:1,hour:18,place:"The Ashen Stag Inn",weather:"Autumn dusk",turn:0,history:[
+{type:"dm",text:"The Ashen Stag is crowded against the chill of an autumn evening. Firelight moves over old beams and rain-dark cloaks. At a table near the hearth, Rowan and Tavia are speaking in low voices."},
+{type:"dialogue",who:"Tavia",text:"“I'm telling you, the water changed before the bells started.”"},
+{type:"dialogue",who:"Rowan",text:"“And I'm telling you not to go near that well alone.”"},
+{type:"dm",text:"Mara sets a cup on the table beside you. Across the room, Sera notices the sudden quiet between Rowan and Tavia."},
+{type:"dialogue",who:"Sera",text:"“What were you two talking about?”"}
+],journal:["You arrived at the Ashen Stag Inn in Briar Glen."],inventory:["Travel-worn cloak","Small coin purse","Old iron token"],abilities:["Observe","Persuade","Investigate"],character:{name:"Traveler",class:"Unchosen",level:1}};
+function add(type,text,who){const entry={type,text,who};state.history.push(entry);state.history=state.history.slice(-160);state.pageHistory=state.pageHistory||[];state.pageHistory.push(entry);renderStory()}
+function renderStory(){let el=$("#storyContent");const visible=state.pageHistory||state.history;el.innerHTML=visible.map(e=>e.type==="dm"?`<p class="entry dm"><strong>DM:</strong> ${esc(e.text)}</p>`:e.type==="you"?`<p class="entry you">${esc(e.text)}</p>`:`<p class="entry dialogue"><strong>${esc(e.who)}:</strong> ${esc(e.text)}</p>`).join("");el.scrollTop=el.scrollHeight}
+function esc(t){return String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function ensureWorldMemory(){
+ state.npcMemory=state.npcMemory||{};
+ cast.forEach(n=>{state.npcMemory[n.name]=state.npcMemory[n.name]||{memories:[],trust:0,mood:n.mood,goal:n.goal,secret:n.secret,location:"The Ashen Stag Inn"}});
+ state.relationships=state.relationships||{"Rowan|Tavia":42,"Tavia|Sera":30,"Mara Venn|Rowan":18};
+ state.worldEvents=state.worldEvents||[];
+}
+function rememberFor(name,detail,kind="player"){
+ ensureWorldMemory();let m=state.npcMemory[name];if(!m)return;
+ m.memories.unshift({day:state.day,turn:state.turn,detail,kind});m.memories=m.memories.slice(0,24);
+ if(kind==="player")m.trust=Math.max(-5,Math.min(10,m.trust+1));
+}
+function rememberPlayerAction(raw){
+ ensureWorldMemory();let x=raw.toLowerCase();
+ let targets=cast.filter(n=>x.includes(n.name.toLowerCase().split(" ")[0])||x.includes(n.role.toLowerCase()));
+ if(!targets.length)targets=cast.filter(n=>["Rowan","Tavia"].includes(n.name));
+ targets.forEach(n=>rememberFor(n.name,`The traveler said or did: "${raw}"`));
+}
+function simulateNpcLife(){
+ ensureWorldMemory();
+ if(state.turn%2===0){
+  const scenes=[
+   ["Rowan","Tavia","Rowan quietly warns Tavia to keep away from the old well. She refuses, and their argument leaves both more determined."],
+   ["Sera","Mara Venn","Sera asks Mara whether anyone has entered the sealed cellar. Mara changes the subject."],
+   ["Tavia","Sera","Tavia shares her water sample with Sera, who promises to compare it with the old records."],
+   ["Mara Venn","Rowan","Mara offers Rowan a room in exchange for helping repair the inn's broken shutters."]
+  ];
+  const scene=scenes[(Math.floor(state.turn/2)-1)%scenes.length];
+  const key=scene[0]+"|"+scene[1];state.relationships[key]=Math.min(100,(state.relationships[key]||20)+1);
+  rememberFor(scene[0],scene[2],"npc");rememberFor(scene[1],scene[2],"npc");
+  state.worldEvents.unshift({day:state.day,turn:state.turn,text:scene[2]});state.worldEvents=state.worldEvents.slice(0,20);
+  if(state.turn%4===0)add("dm","While you are occupied, the others continue their own conversation. The village does not stop moving simply because you are quiet.");
+ }
+}
+function save(){ensureWorldMemory();try{localStorage.setItem("hb-immersive",JSON.stringify(state));return true}catch(e){toast("Save failed: phone storage may be full.");return false}}
+function load(){try{let x=JSON.parse(localStorage.getItem("hb-immersive"));if(x&&x.history)state=x}catch(e){}ensureWorldMemory()}
+function toast(t){let el=$("#toast");el.textContent=t;el.style.display="block";setTimeout(()=>el.style.display="none",1700)}
+function resolveAction(raw){let s=raw.toLowerCase();state.turn++;state.pageHistory=[];rememberPlayerAction(raw);add("you",raw);
+let dm="Your words settle into the room. The fire shifts in its grate, and the moment waits for what you will do next.";
+if(/ask|question|talk|say|tell/.test(s)){
+ if(/rowan|tavia|well|water|bell/.test(s)){dm="Rowan glances toward Tavia before answering. Tavia folds her hands around her cup, waiting to see whether you believe them.";add("dm",dm);add("dialogue","“The well has been wrong for three nights,” Tavia says. “If you want the truth, come before sunrise.”","Tavia");cast[2].memories.unshift(raw)}
+ else if(/sera/.test(s)){dm="Sera turns from the hearth. Her gaze flicks briefly to the old iron token at your belt.";add("dm",dm);add("dialogue","“I was hoping you would ask,” Sera says. “But not here. Too many ears.”","Sera")}
+ else {dm="Mara leans closer, listening. “There are stories in this village that people only tell after the doors are barred.”";add("dm",dm);add("dialogue","“What is it you wish to know?”","Mara Venn")}
+}else if(/look|observe|watch|inspect/.test(s)){dm="You take in the room: the hearth, the rain-blurred windows, the old beams, and the uneasy space between Rowan and Tavia. Sera watches you watching them.";add("dm",dm)}
+else if(/leave|outside|street|go out/.test(s)){state.place="Briar Glen street";dm="The inn door opens onto a narrow lane washed silver by rain. Lanterns sway above the cobbles. Somewhere beyond the rooftops, a bell rings once.";add("dm",dm);state.journal.unshift("You stepped out into the rain-washed streets of Briar Glen.")}
+else if(/well|investigate|find|search/.test(s)){dm="Tavia rises so quickly her chair scrapes against the floor. “Then you should see it for yourself.” Rowan catches her sleeve, but she pulls free.";add("dm",dm);add("dialogue","“At first light. Meet me by the old well,” Tavia says.","Tavia");state.journal.unshift("Tavia invited you to investigate the old well at first light.")}
+else if(/wait|sit|stay|drink/.test(s)){dm="You settle back and let the room breathe. Conversation resumes in fragments. Rowan and Tavia do not look at one another, but neither leaves.";add("dm",dm);if(state.turn%2===0)add("dialogue","“You can't keep it from them forever,” Sera murmurs.","Sera")}
+else {dm="You act, and the room responds. Mara pauses in her work; Rowan's attention shifts toward you. Whatever happens next will depend on what you choose to do.";add("dm",dm)}
+if(state.turn%3===0){let lines=[["Mara Venn","“The north road has been quiet all week. Too quiet.”"],["Rowan","“I saw a light moving between the trees last night.”"],["Sera","“The bells are not rung by hands. I am certain of it.”"],["Tavia","“If the well is the cause, we cannot wait much longer.”"]];let l=lines[state.turn%lines.length];add("dialogue",l[1],l[0]);}
+state.hour=(state.hour+1)%24;if(state.hour===6){state.day++;add("dm",`Dawn touches the rooftops of Briar Glen. Day ${state.day} begins, and the village wakes to the sound of distant bells.`)}
+simulateNpcLife();save();$("#prompt").textContent="What do you do next?";$("#composer").classList.remove("show");$("#action").value="";
+}
+function openDrawer(title,body){$("#drawerTitle").textContent=title;$("#drawerBody").innerHTML=body;$("#drawer").classList.add("open")}
+
+$("#send").onclick=()=>{let v=$("#action").value.trim();if(v){resolveAction(v);$("#action").blur();}};
+$("#action").addEventListener("keydown",e=>{if(e.key==="Enter")$("#send").click()});
+$("#menuToggle").onclick=()=>$("#drawer").classList.toggle("open");
+$("#closeDrawer").onclick=()=>$("#drawer").classList.remove("open");
+$("#saveGame").onclick=()=>{save();toast("Adventure saved on this phone.");};
+$("#returnTitle").onclick=()=>{save();$("#drawer").classList.remove("open");const title=document.getElementById("frontdoor");if(title){title.style.display="block";const home=title.querySelector("#fdHome");title.querySelectorAll("section").forEach(s=>{s.hidden=s.id!=="fdHome";s.style.display=s.id==="fdHome"?"block":"none";});}toast("Adventure saved.");};
+/* old panel handlers replaced below */
+const hh=$('#heroHub'), hhContent=$('#hhContent');
+function hhOpen(tab){
+  state.character=state.character||{name:"Traveler",class:"Unchosen",level:1};
+  state.stats=state.stats||{Might:12,Agility:12,Vitality:12,Intellect:12,Insight:12,Presence:12};
+  state.gear=state.gear||{Head:"",Body:"Travel-worn cloak","Main hand":"","Off hand":"",Accessory:"Old iron token",Feet:""};
+  state.inventory=state.inventory||["Small coin purse","Rations","Old iron token"];
+  state.abilities=state.abilities||["Observe","Persuade","Investigate"];
+  hh.classList.add('open');hh.setAttribute('aria-hidden','false');hhRender(tab);
+}
+function hhRender(tab){
+  state.hhTab=tab;
+  document.querySelectorAll('#hhTabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+  const c=state.character||{}, stats=state.stats||{};
+  const name=esc(c.name||"Traveler"), cls=esc(c.class||"Adventurer"), level=c.level||1;
+  const titleMap={character:"Character",abilities:"Talents",inventory:"Your Pack",equipment:"Equipment"};
+  $('#hhTitle').textContent=titleMap[tab]||"Character";
+  $('#hhSub').textContent=tab==="character"?"Your story, skills, and current condition":tab==="abilities"?"What you have learned and what you can do":tab==="inventory"?"Everything you have chosen to carry": "The tools and clothing you travel with";
+  if(tab==="character"){
+    const labels=[["Might","Physical power"],["Agility","Speed and precision"],["Vitality","Endurance"],["Intellect","Knowledge and memory"],["Insight","Awareness and instinct"],["Presence","Confidence and influence"]];
+    hhContent.innerHTML=`<div class="hh-hero"><div class="hh-avatar">${name.slice(0,1).toUpperCase()}</div><div><h3>${name}</h3><p>${esc(c.race||"Wanderer")} · ${cls}</p><span class="hh-level">LEVEL ${level}</span></div></div>
+    <div class="hh-vitals"><div><small>HEALTH</small><b>${c.hp||24} / ${c.maxHp||24}</b><i><em style="width:${Math.min(100,100*(c.hp||24)/(c.maxHp||24))}%"></em></i></div><div><small>EXPERIENCE</small><b>${c.xp||0} XP</b><i><em style="width:${Math.min(100,(c.xp||0)%100)}%"></em></i></div></div>
+    <h4>ATTRIBUTES</h4><div class="hh-statgrid">${labels.map(([k,d])=>`<div class="hh-stat"><b>${stats[k]||12}</b><span>${k}</span><small>${d}</small></div>`).join("")}</div>
+    <div class="hh-note"><b>Current chapter</b><p>Day ${state.day||1} · ${esc(state.place||"Unknown place")}</p><p>${esc((state.journal||[]).slice(-1)[0]||"Your journey is just beginning.")}</p></div>`;
+  } else if(tab==="abilities"){
+    const list=state.abilities||[];
+    hhContent.innerHTML=`<div class="hh-switch"><button class="active" data-kind="known">KNOWN</button><button data-kind="class">CLASS PATH</button></div><div id="hhAbilityList">${list.map((a,i)=>`<article class="hh-card"><div class="hh-cardtop"><span class="hh-token">${["✧","⌁","◈","✺"][i%4]}</span><div><b>${esc(a)}</b><small>${i===0?"Awareness":i===1?"Social talent":"Exploration talent"}</small></div><span class="hh-tag">READY</span></div><p>${esc(a)} is part of your growing skill set. Use it in the story whenever the moment calls for it.</p><button class="hh-use" data-use="${i}">Use in story</button></article>`).join("")||'<p class="hh-empty">Your talents will appear here as you discover them.</p>'}</div>`;
+    hhContent.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>{hhContent.querySelectorAll('[data-kind]').forEach(x=>x.classList.toggle('active',x===b));$('#hhAbilityList').innerHTML=b.dataset.kind==="class"?`<div class="hh-note"><b>${cls} path</b><p>Your class path will gain unique talents as your adventure develops. For now, describe an action in the story and the world will respond.</p></div>`:list.map((a,i)=>`<article class="hh-card"><b>${esc(a)}</b><p>A talent you can bring into the story.</p><button class="hh-use" data-use="${i}">Use in story</button></article>`).join("");hhWireUses();});
+    hhWireUses();
+  } else if(tab==="inventory"){
+    const items=state.inventory||[];
+    hhContent.innerHTML=`<div class="hh-summary"><span>${items.length} ITEMS</span><span>PACK · ${esc(state.place||"On the road")}</span></div><div class="hh-list">${items.map((it,i)=>`<div class="hh-item"><span class="hh-itemicon">${["◇","▧","✧","⌂"][i%4]}</span><div><b>${esc(it)}</b><small>${i===0?"Personal effects":"Carried item"}</small></div><button data-remove="${i}" aria-label="Discard ${esc(it)}">−</button></div>`).join("")||'<p class="hh-empty">Your pack is empty.</p>'}</div><form class="hh-add" id="hhAddItem"><input id="hhNewItem" placeholder="Add an item…" maxlength="60"><button>Add</button></form>`;
+    $('#hhAddItem').onsubmit=e=>{e.preventDefault();const v=$('#hhNewItem').value.trim();if(v){state.inventory.push(v);save();hhRender('inventory');}};
+    hhContent.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{state.inventory.splice(Number(b.dataset.remove),1);save();hhRender('inventory');});
+  } else {
+    const slots=Object.entries(state.gear||{});
+    hhContent.innerHTML=`<div class="hh-gearintro">Your worn gear and carried tools. Equip an item from your pack or leave a slot empty.</div><div class="hh-geargrid">${slots.map(([slot,item])=>`<div class="hh-slot"><small>${esc(slot.toUpperCase())}</small><b>${esc(item||"Empty slot")}</b><button data-slot="${esc(slot)}">Change</button></div>`).join("")}</div><div class="hh-note"><b>Protection</b><p>Your equipment affects how prepared you are for the dangers ahead. Detailed combat values will be added with the rules system.</p></div>`;
+    hhContent.querySelectorAll('[data-slot]').forEach(b=>b.onclick=()=>{const slot=b.dataset.slot;const opts=(state.inventory||[]);if(!opts.length){toast("Your pack is empty.");return;}const choice=prompt("Equip which item?\n"+opts.map((x,i)=>`${i+1}. ${x}`).join("\n"));const idx=Number(choice)-1;if(Number.isInteger(idx)&&idx>=0&&idx<opts.length){state.gear[slot]=opts[idx];state.inventory.splice(idx,1);save();hhRender('equipment');}});
+  }
+  save();
+}
+function hhWireUses(){hhContent.querySelectorAll('[data-use]').forEach(b=>b.onclick=()=>{const a=(state.abilities||[])[Number(b.dataset.use)];hh.classList.remove('open');$('#action').value=`I use ${a}.`;$('#action').focus();});}
+$('#hhClose').onclick=()=>{hh.classList.remove('open');hh.setAttribute('aria-hidden','true');save();};
+$('#hhTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>hhRender(b.dataset.tab));
+$('#abilities').onclick=()=>hhOpen('abilities');
+$('#character').onclick=()=>hhOpen('character');
+$('#inventory').onclick=()=>hhOpen('inventory');
+
+
+// Hearthbound interaction safety net: keep overlays and navigation consistently dismissible.
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    const hub=document.getElementById('heroHub');
+    const drawer=document.getElementById('drawer');
+    if(hub&&hub.classList.contains('open')){hub.classList.remove('open');hub.setAttribute('aria-hidden','true');save();}
+    if(drawer)drawer.classList.remove('open');
+    const front=document.getElementById('frontdoor');
+    if(front&&front.style.display!=='none'){
+      const home=front.querySelector('#fdHome');
+      if(home){front.querySelectorAll('section').forEach(s=>{s.hidden=s!==home;s.style.display=s===home?'block':'none';});}
+    }
+  }
+});
+
+function start(){load();state.pageHistory=state.pageHistory||state.history.slice(-12);renderStory();save();if("serviceWorker"in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{})}start();
+</script>
+<style>
+#creation{position:absolute;z-index:30;inset:0;background:linear-gradient(180deg,#111817f7,#111817f5),radial-gradient(ellipse at 50% 25%,#6c5a2c33,transparent 65%);display:none;overflow:auto;padding:28px 18px max(22px,env(safe-area-inset-bottom));font-family:Georgia,serif;color:#eadcae}
+#creation.open{display:block}
+#creation .ctitle{text-align:center;color:#e3ce7d;font-size:27px;margin:8px 0 24px}
+#creation .intro{text-align:center;color:#d9c78d;font-size:18px;line-height:1.5;margin:18px 6px 30px}
+.cpanel{border:1.5px solid #d5c47f;border-radius:18px;background:#101817eF;padding:16px;margin:14px 0;box-shadow:0 0 0 1px #76683e55,inset 0 0 22px #0004}
+.premade{display:flex;align-items:center;gap:13px;border:1.5px solid #cdbd78;border-radius:15px;background:#121b1a;margin:18px 0;padding:10px 12px;min-height:104px;cursor:pointer}
+.premade.selected{background:#51452655;box-shadow:0 0 0 2px #d6bf70}
+.avatar{width:88px;height:88px;flex:none;border-radius:50%;border:2px solid #d9c67c;background:#253a3a center/cover no-repeat;display:grid;place-items:center;font-size:0;box-shadow:0 2px 9px #000}.premade{min-height:112px;padding:9px 12px 9px 6px;box-shadow:inset 0 0 18px #0004}.premade:after{content:"◇";margin-left:auto;color:#d9c67c;font-size:22px}.premade.selected{border-color:#f4df93;box-shadow:0 0 0 2px #d6bf70,0 0 18px #d6a84455,inset 0 0 18px #0004}.premade .avatar{width:96px;height:96px;border-radius:50%;}
+.premade b{display:block;color:#e5d28a;font-size:23px;font-weight:normal}.premade span{color:#c9bd91;font-size:17px}
+.cbtn{border:1.5px solid #d9c77e;background:linear-gradient(180deg,#25302b,#101817);color:#eadb9f;border-radius:12px;padding:13px 16px;font:18px Georgia}
+.cbtn.primary{background:linear-gradient(180deg,#80662f,#493719);color:#fff0bd}
+.crow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:13px 0;color:#c7c7bc;font-size:16px}
+.crow select,.crow input, #creation select{background:#1b2421;color:#f0dfa5;border:0;border-bottom:1px solid #bca866;padding:8px 6px;font:17px Georgia;text-align:right;max-width:58%}
+.cstats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cstat{border-bottom:1px solid #6d6b5e;padding:8px 2px;display:flex;justify-content:space-between;gap:8px;color:#c5c4b8}
+.cstat input{width:46px;background:transparent;border:0;color:#f0dda0;text-align:right;font:20px Georgia}
+.csection{font-size:25px;color:#ead48b;margin:3px 0 14px}
+.carea{width:100%;min-height:90px;background:#151e1c;color:#eee1bd;border:1px solid #8f8150;border-radius:10px;padding:11px;font:17px/1.4 Georgia}
+.cactions{display:flex;justify-content:space-between;gap:12px;margin:22px 0 10px}
+.cactions button{flex:1}
+#creation .dice{border:0;background:transparent;color:#f3d67c;font-size:27px;padding:0 5px;text-shadow:0 0 8px #d6a844}
+#creation .smallnote{font:12px system-ui;color:#aaa58e}
+</style>
+<script>
+(function(){
+const root=document.createElement("section");root.id="creation";root.innerHTML=`
+<div class="row" style="display:flex;justify-content:space-between;align-items:center"><button class="cbtn" id="cBack">‹ Back</button><span class="smallnote">HEARTHBOUND · CHARACTER</span></div>
+<div id="cChoose">
+<div class="ctitle">Choose Your Character</div>
+<p class="intro">Every journey begins with a name, a past, and a choice. Who will you become?</p>
+<div class="cPanel cpanel"><div class="csection">Pre-Made Characters</div><div id="premadeList"></div></div>
+<button class="cbtn primary" style="width:100%;font-size:21px;padding:19px" id="customStart">＋ &nbsp; CUSTOM<br><span style="font-size:15px">Create your own character</span></button>
+</div>
+<div id="cCustom" hidden>
+<div class="ctitle">Your Story Begins With You</div>
+<p class="intro">With memories about yourself comes realization that this is nothing more than a dream...</p>
+<div class="cpanel">
+<div class="crow"><span>NAME</span><input id="cName" value="A Wanderer" maxlength="28"></div>
+<div class="crow"><span>RACE</span><select id="cRace"><option>Human</option><option>Elf</option><option>Dwarf</option><option>Halfling</option><option>Tiefling</option><option>Half-Orc</option><option>Dragonborn</option><option>Gnome</option></select></div>
+<div class="crow"><span>GENDER</span><select id="cGender"><option>Female</option><option>Male</option><option>Nonbinary</option><option>Unspecified</option></select></div>
+<div class="crow"><span>CLASS</span><select id="cClass"><option>Fighter</option><option>Rogue</option><option>Wizard</option><option>Warlock</option><option>Paladin</option><option>Ranger</option><option>Cleric</option><option>Barbarian</option><option>Bard</option><option>Druid</option><option>Sorcerer</option><option>Monk</option></select></div>
+<div class="csection" style="color:#eee7d5;margin-top:22px">Characteristics</div>
+<div class="cstats" id="cStats"></div>
+<p class="smallnote">Roll stats with the dice, or adjust them yourself. These are story-game attributes.</p>
+</div>
+<div class="cpanel"><div class="row"><div class="csection">Appearance</div><button class="dice" data-roll="appearance">🎲</button></div><textarea class="carea" id="cAppearance">A weathered traveler with a steady gaze and a cloak marked by years on the road.</textarea></div>
+<div class="cpanel"><div class="row"><div class="csection">Biography</div><button class="dice" data-roll="bio">🎲</button></div><textarea class="carea" id="cBio">You left home with little more than a promise and the clothes on your back. Whatever waits beyond the road, you intend to face it.</textarea></div>
+<div class="cpanel"><div class="row"><div class="csection">Personal Secret</div><button class="dice" data-roll="secret">🎲</button></div><textarea class="carea" id="cSecret">There is a name you have not spoken aloud in years.</textarea></div>
+<div class="cactions"><button class="cbtn" id="cCancel">BACK</button><button class="cbtn primary" id="cCreate">BEGIN JOURNEY ›</button></div>
+</div>`;
+document.querySelector("#app").appendChild(root);
+const stats=["Strength","Dexterity","Constitution","Intelligence","Wisdom","Charisma"];
+const rolls={appearance:["Tall and straight-backed, with weathered hands and a scar tracing one cheek.","A lean figure with dark curls, bright eyes, and travel-stained clothes.","Broad-shouldered, with a quiet expression and a braid threaded with copper.","Pale eyes, a crooked smile, and an old burn mark at the wrist.","Graceful and watchful, with silver jewelry and a hooded cloak."],bio:["You were raised on the edge of a forgotten forest. When the village lights vanished one winter, you followed the tracks into the snow and never truly came home.","Your family served a noble house until betrayal scattered them. You carry a keepsake that may prove what really happened.","You grew up among traveling performers, learning to read people before you learned to read books. One night, the troupe disappeared without a trace.","A plague took the people you loved. In the silence that followed, an old voice offered you a purpose you still do not understand."],secret:["You recognize the crest on a stranger's ring, though you have never told anyone why.","A letter addressed to you is hidden somewhere in the capital.","You once made a promise to someone who may now be your enemy.","You have dreams of a place you have never visited—and wake with dirt beneath your fingernails."]};
+let activePreset=null;
+const presets=[
+["Nael","Fighter","Elf","🧝","A disciplined elven fighter searching for the truth behind a broken oath."],
+["Sage","Rogue","Halfling","🗡️","A quick-witted wanderer who trusts locks less than people."],
+["Devon","Warlock","Human","🧙","A scholar bound to a mysterious pact whose terms remain unclear."],
+["Daren","Barbarian","Dwarf","🪓","A stubborn warrior carrying the weight of an old clan feud."],
+["Vigil","Paladin","Tiefling","😈","A solemn oathkeeper determined to prove that blood does not decide destiny."]
+];
+const list=root.querySelector("#premadeList");
+presets.forEach((p,i)=>{let el=document.createElement("div");el.className="premade";el.innerHTML=`<div class="avatar" style="background-image:url(portraits/${["nael","sage","devon","daren","vigil"][i]}.jpg)"></div><div><b>${p[0]}</b><span>${p[1]}, ${p[2]}</span></div>`;el.onclick=()=>{activePreset=p;presets.forEach(()=>{});root.querySelectorAll(".premade").forEach(x=>x.classList.remove("selected"));el.classList.add("selected");root.querySelector("#cChoose").hidden=true;root.querySelector("#cCustom").hidden=false;root.querySelector("#cName").value=p[0];root.querySelector("#cClass").value=p[1];root.querySelector("#cRace").value=p[2];root.querySelector("#cBio").value=p[4];showStep(0);};list.appendChild(el)});
+const statbox=root.querySelector("#cStats");stats.forEach((s,i)=>{let d=document.createElement("label");d.className="cstat";d.innerHTML=`<span>${s.toUpperCase()}</span><input type="number" min="3" max="18" value="${[15,12,13,10,11,12][i]}" id="stat${i}">`;statbox.appendChild(d)});
+function rollStats(){let vals=stats.map(()=>{let a=[1,2,3,4].map(()=>1+Math.floor(Math.random()*6)).sort((a,b)=>a-b);return a[1]+a[2]+a[3]});stats.forEach((s,i)=>root.querySelector("#stat"+i).value=vals[i])}
+root.querySelectorAll("[data-roll]").forEach(b=>b.onclick=()=>{let k=b.dataset.roll,arr=rolls[k];root.querySelector(k==="appearance"?"#cAppearance":k==="bio"?"#cBio":"#cSecret").value=arr[Math.floor(Math.random()*arr.length)]});
+root.querySelector("#cStats").insertAdjacentHTML("beforebegin",'<div class="row" style="justify-content:flex-end"><button class="dice" id="rollStats">🎲 Roll Characteristics</button></div>');root.querySelector("#rollStats").onclick=rollStats;
+function showChoose(){root.querySelector("#cChoose").hidden=false;root.querySelector("#cCustom").hidden=true;activePreset=null}
+root.querySelector("#customStart").onclick=()=>{showChoose();root.querySelector("#cChoose").hidden=true;root.querySelector("#cCustom").hidden=false;root.querySelector("#cName").value="";showStep(0);};
+root.querySelector("#cBack").onclick=()=>{root.classList.remove("open");};
+root.querySelector("#cCancel").onclick=showChoose;
+const custom=root.querySelector("#cCustom");
+const stepPanels=[...custom.querySelectorAll(".cpanel")];
+const stepNames=["Identity & Attributes","Appearance","Biography","Personal Secret"];
+let currentStep=0;
+const stepNav=document.createElement("div");
+stepNav.style.cssText="display:flex;gap:6px;justify-content:center;margin:8px 0 15px;flex-wrap:wrap";
+stepNav.innerHTML=stepNames.map((n,i)=>`<button type="button" class="cbtn" data-step="${i}" style="font-size:12px;padding:8px">${i+1}. ${n}</button>`).join("");
+custom.insertBefore(stepNav,stepPanels[0]);
+const stepLabel=document.createElement("p");stepLabel.className="smallnote";stepLabel.style.textAlign="center";custom.insertBefore(stepLabel,stepPanels[0]);
+const stepControls=document.createElement("div");stepControls.className="cactions";
+stepControls.innerHTML='<button type="button" class="cbtn" id="stepPrev">‹ BACK</button><button type="button" class="cbtn primary" id="stepNext">NEXT ›</button>';
+custom.insertBefore(stepControls,custom.querySelector(".cactions"));
+function showStep(n){
+ currentStep=Math.max(0,Math.min(stepPanels.length-1,n));
+ stepPanels.forEach((p,i)=>p.style.display=i===currentStep?"block":"none");
+ stepNav.querySelectorAll("button").forEach((b,i)=>{b.style.borderColor=i===currentStep?"#f3d67c":"#716543";b.style.background=i===currentStep?"#5d4825":"#17201d"});
+ stepLabel.textContent=`STEP ${currentStep+1} OF ${stepPanels.length} · ${stepNames[currentStep]}`;
+ stepControls.querySelector("#stepPrev").style.visibility=currentStep===0?"hidden":"visible";
+ stepControls.querySelector("#stepNext").textContent=currentStep===stepPanels.length-1?"READY":"NEXT ›";
+ custom.querySelector(".cactions").style.display=currentStep===stepPanels.length-1?"flex":"none";
+}
+stepNav.querySelectorAll("button").forEach(b=>b.onclick=()=>showStep(Number(b.dataset.step)));
+stepControls.querySelector("#stepPrev").onclick=()=>showStep(currentStep-1);
+stepControls.querySelector("#stepNext").onclick=()=>{if(currentStep<stepPanels.length-1)showStep(currentStep+1)};
+showStep(0);
+root.querySelector("#cCreate").onclick=()=>{
+let c={name:root.querySelector("#cName").value.trim()||"Wanderer",race:root.querySelector("#cRace").value,gender:root.querySelector("#cGender").value,class:root.querySelector("#cClass").value,stats:stats.map((s,i)=>Number(root.querySelector("#stat"+i).value)),appearance:root.querySelector("#cAppearance").value,bio:root.querySelector("#cBio").value,secret:root.querySelector("#cSecret").value};
+try{let old=JSON.parse(localStorage.getItem("hb-immersive")||"{}");old.character={...c,level:1};old.journal=old.journal||[];old.journal.unshift(`${c.name}, a ${c.race} ${c.class}, began their journey in Briar Glen.`);localStorage.setItem("hb-immersive",JSON.stringify(old));}catch(e){}
+root.classList.remove("open");toast(`Welcome, ${c.name}. Your journey begins.`);if(typeof openDrawer==="function")openDrawer("Character",`<p><b>${c.name}</b></p><p>${c.class} · ${c.race}</p><p>${c.gender}</p><p>${c.appearance}</p><p>${c.bio}</p>`);
+};
+const peopleBtn=document.createElement("button");peopleBtn.innerHTML="<span class=\"hbicon\">◎</span>People";peopleBtn.onclick=()=>{
+ let saved={};try{saved=JSON.parse(localStorage.getItem("hb-immersive")||"{}")}catch(e){}
+ const mem=saved.npcMemory||{};
+ const names=["Mara Venn","Rowan Vale","Tavia Wren","Sera"];
+ const descriptions={"Mara Venn":"Innkeeper · Protects the Ashen Stag","Rowan Vale":"Wayfarer · Searching for someone lost on the north road","Tavia Wren":"Apprentice healer · Investigating the poisoned well","Sera":"Scholar · Studying the impossible village bells"};
+ const body=names.map(name=>{let m=mem[name]||{memories:[],trust:0,mood:"guarded"};let recent=(m.memories||[]).slice(0,3).map(x=>`<li>${String(x.detail).replace(/[<>&]/g,"")}</li>`).join("");return `<div style="border-bottom:1px solid #77663d;padding:12px 0"><b style="color:#e7d28a">${name}</b><p>${descriptions[name]}</p><p>Mood: ${m.mood||"watchful"} · Trust: ${m.trust||0}</p><p>Recent memories:</p><ul>${recent||"<li>No memories yet.</li>"}</ul><p>Private ambition: ${m.goal||"Not yet discovered."}</p></div>`}).join("");
+ openDrawer("People & Memories",`<p>These characters keep track of important moments, their own goals, and their changing relationships.</p>${body}`);
+};
+$("#app .bottom").appendChild(peopleBtn);
+const oldChar=$("#character");if(oldChar)oldChar.onclick=()=>openDrawer("Character",`<p><b>${esc(state.character.name||"Traveler")}</b></p><p>Class: ${esc(state.character.class||"Unchosen")}</p><p>Race: ${esc(state.character.race||"Unchosen")}</p><p>Level: ${state.character.level||1}</p><p>Day ${state.day} · ${esc(state.place)}</p><p>To edit or change heroes, return to the main menu and choose Characters.</p>`);
+})();
+</script>
+<style>
+#frontdoor{position:absolute;z-index:50;inset:0;overflow:auto;background:#101817;color:#eadcae;font-family:Georgia,serif;padding:0 18px max(26px,env(safe-area-inset-bottom));display:block}
+#frontdoor .hero{min-height:36vh;margin:0 -18px 22px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;padding:30px 18px;background:linear-gradient(0deg,#101817 0%,#10181722 55%,#10181744),radial-gradient(ellipse at 50% 65%,#b46b36 0%,#593c31 25%,#172b3a 62%,#101817 100%)}
+#frontdoor .logo{font-size:clamp(32px,9vw,50px);letter-spacing:5px;color:#f4e6c2;text-shadow:0 3px 12px #000}
+#frontdoor .tag{font-size:13px;letter-spacing:3px;color:#d9c78d;margin-top:8px;text-transform:uppercase}
+#frontdoor .menuBtn{display:block;width:100%;margin:12px 0;padding:17px 12px;border:1px solid #cdbb77;border-radius:12px;background:linear-gradient(180deg,#202c29,#0d1515);color:#e9d59a;font:21px Georgia;letter-spacing:2px;text-align:center;box-shadow:0 5px 18px #0006}
+#frontdoor .menuBtn small{display:block;font-size:13px;letter-spacing:.4px;color:#bfb18a;margin-top:5px}
+#frontdoor .subhead{text-align:center;color:#e2cc82;font-size:27px;margin:22px 0}
+#frontdoor .worldCard,#frontdoor .heroCard{border:1px solid #bda768;border-radius:13px;padding:14px;margin:12px 0;background:#17211f;display:flex;gap:12px;align-items:center}
+#frontdoor .worldCard.active,#frontdoor .heroCard.active{box-shadow:0 0 0 2px #e4ca7d;background:#283027}
+#frontdoor .worldCard .symbol{font-size:30px;width:48px;text-align:center}
+#frontdoor .worldCard b,#frontdoor .heroCard b{display:block;color:#ead38c;font-size:20px;font-weight:normal}
+#frontdoor .worldCard p,#frontdoor .heroCard p{margin:5px 0 0;color:#c8bd9e;font:13px/1.45 system-ui}
+#frontdoor .heroCard img{width:76px;height:76px;border-radius:50%;object-fit:cover;border:2px solid #d8c47e}
+#frontdoor .field{display:block;margin:12px 0;color:#c9bd91;font-size:14px}
+#frontdoor input,#frontdoor select,#frontdoor textarea{display:block;width:100%;margin-top:6px;padding:11px;background:#0e1716;color:#f0dfad;border:1px solid #847448;border-radius:8px;font:16px Georgia}
+#frontdoor textarea{min-height:78px;line-height:1.4}
+#frontdoor .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#frontdoor .actions{display:flex;gap:10px;margin:18px 0}
+#frontdoor .actions button{flex:1}
+#frontdoor .gold{background:linear-gradient(180deg,#80652f,#4a381b);color:#fff0bd}
+#frontdoor .back{background:#17211f;color:#ead9a8}
+#frontdoor .portraitFallback{width:76px;height:76px;border-radius:50%;border:2px solid #d8c47e;display:grid;place-items:center;font-size:32px;background:#293a36}
+#frontdoor .smallnote{color:#bdb18e;font:12px/1.5 system-ui}
+</style>
+<script>
+(()=>{
+const app=document.querySelector("#app");
+const front=document.createElement("div");front.id="frontdoor";
+front.innerHTML=`
+<section class="hero"><div class="logo">HEARTHBOUND</div><div class="tag">The Living Kingdom</div></section>
+<section id="fdHome">
+<button class="menuBtn" id="fdContinue">CONTINUE<small>Return to your last adventure</small></button>
+<button class="menuBtn" id="fdNew">NEW STORY<small>Choose a world and begin a new tale</small></button>
+<button class="menuBtn" id="fdCharactersBtn">CHARACTERS<small>Choose, customize, and create heroes</small></button>
+<button class="menuBtn" id="fdProfileBtn">PROFILE<small>Adventures, saves, and preferences</small></button>
+<p class="smallnote" style="text-align:center;margin:25px 0">An original fantasy roleplaying world. Every tale begins with a choice.</p>
+</section>
+<section id="fdWorlds" hidden><div class="subhead">Choose Your Story</div><p class="smallnote">Each world has its own setting, conflict, and cast. Your character can travel through a story shaped by your choices.</p>
+<div id="fdWorldList"></div><div class="actions"><button class="cbtn back" id="fdWorldBack">BACK</button><button class="cbtn gold" id="fdWorldNext">NEXT ›</button></div></section>
+<section id="fdStart" hidden><div class="subhead">Begin Your Adventure</div><p id="fdWorldSummary" class="smallnote"></p><div class="cpanel"><div class="csection">Your Hero</div><div id="fdChosenHero">No character selected yet.</div><button class="cbtn" id="fdPickHero" style="width:100%">CHOOSE / CUSTOMIZE CHARACTER</button></div><label class="field">Adventure title<input id="fdAdventureName" value="A Tale Yet Untold"></label><div class="actions"><button class="cbtn back" id="fdStartBack">BACK</button><button class="cbtn gold" id="fdBegin">BEGIN STORY</button></div></section>
+<section id="fdCharactersPage" hidden><div class="subhead">Character Library</div><p class="smallnote">Premade heroes are templates. Edit every detail, or create a completely new character.</p><div id="fdHeroList"></div><div class="actions"><button class="cbtn back" id="fdHeroBack">BACK</button><button class="cbtn gold" id="fdUseHero">USE SELECTED</button></div><div class="actions"><button class="cbtn back" data-home>MAIN MENU</button></div></section>
+<section id="fdEditor" hidden><div class="subhead" id="fdEditorTitle">Customize Character</div>
+<label class="field">Name<input id="edName"></label><div class="two"><label class="field">Race<select id="edRace"><option>Human</option><option>Elf</option><option>Dwarf</option><option>Halfling</option><option>Tiefling</option><option>Half-Orc</option><option>Dragonborn</option><option>Gnome</option></select></label><label class="field">Class<select id="edClass"><option>Fighter</option><option>Rogue</option><option>Wizard</option><option>Warlock</option><option>Paladin</option><option>Ranger</option><option>Cleric</option><option>Barbarian</option><option>Bard</option><option>Druid</option><option>Sorcerer</option><option>Monk</option><option>Artificer</option><option>Blood Hunter</option><option>Necromancer</option><option>Shaman</option><option>Spellblade</option><option>Knight</option><option>Witch</option></select></label></div>
+<label class="field">Appearance<textarea id="edAppearance"></textarea></label><label class="field">Personality & mannerisms<textarea id="edPersonality"></textarea></label><label class="field">Backstory / biography<textarea id="edBio"></textarea></label><label class="field">Ambitions & goals<textarea id="edGoals"></textarea></label><label class="field">Secrets<textarea id="edSecrets"></textarea></label><label class="field">How they behave around others<textarea id="edBehavior"></textarea></label>
+<div class="actions"><button class="cbtn back" id="edCancel">CANCEL</button><button class="cbtn gold" id="edSave">SAVE CHARACTER</button></div></section>
+<section id="fdProfilePage" hidden><div class="subhead">Your Profile</div><div class="cpanel"><p id="fdProfileText"></p><button class="cbtn" id="fdReset">RESET LOCAL SAVE</button></div><div class="actions"><button class="cbtn back" data-home>MAIN MENU</button></div></section>`;
+app.appendChild(front);
+const $f=id=>front.querySelector("#"+id);
+const sections=["fdHome","fdWorlds","fdStart","fdCharactersPage","fdEditor","fdProfilePage"];
+function show(id){sections.forEach(x=>{const el=$f(x);if(!el)return;const active=x===id;el.hidden=!active;el.style.display=active?"block":"none";});}
+const worlds=[
+{id:"briar",name:"The Bells Beneath Briar Glen",symbol:"🔔",desc:"A rain-soaked village, a poisoned well, and bells that ring from beneath the earth. Mystery, friendships, and old secrets."},
+{id:"crown",name:"The Ashes of the Crown",symbol:"♛",desc:"A kingdom without a ruler. Noble houses bargain, old alliances fracture, and a lost heir may change everything."},
+{id:"wild",name:"The Wildwood Oath",symbol:"🌲",desc:"An ancient forest is swallowing the borderlands. Rangers, spirits, and forgotten gods all want something from you."},
+{id:"custom",name:"Create Your Own World",symbol:"✧",desc:"Set the genre, place, conflict, atmosphere, and opening premise yourself."}
+];
+let selectedWorld=worlds[0],selectedHero=null,editingId=null,returnToStart=false;
+let library=JSON.parse(localStorage.getItem("hb-character-library")||"null")||[
+{id:"nael",name:"Nael",race:"Elf",class:"Fighter",appearance:"Silver hair, pale green eyes, travel-worn armor, and a thin scar over one brow.",personality:"Disciplined, dry-witted, slow to trust, fiercely protective once committed.",bio:"A former border guard who abandoned an order after its commander betrayed a village.",goals:"Discover who ordered the raid and restore the names of the lost.",secrets:"Nael kept a letter proving the commander was paid by someone in the royal court.",behavior:"Speaks plainly, watches exits, and avoids discussing the past."},
+{id:"sage",name:"Sage",race:"Halfling",class:"Rogue",appearance:"Copper curls, bright hazel eyes, quick hands, and a patched green cloak.",personality:"Playful, curious, clever, and more compassionate than she admits.",bio:"Raised among traveling performers, Sage learned to survive by reading a room before entering it.",goals:"Find the troupe that vanished after a performance in the capital.",secrets:"Sage has a stolen signet ring that may identify the person who took them.",behavior:"Uses humor to disarm people and changes the subject when frightened."},
+{id:"devon",name:"Devon",race:"Human",class:"Warlock",appearance:"Dark curls, tired blue eyes, ink-stained fingers, and a weathered coat.",personality:"Thoughtful, secretive, sardonic, and fascinated by forbidden knowledge.",bio:"A scholar whose search for a cure led to a pact with an unknown presence.",goals:"Learn the true terms of the pact before the next new moon.",secrets:"The patron sometimes speaks using the voices of people Devon has lost.",behavior:"Asks too many questions and rarely gives a direct answer about himself."},
+{id:"daren",name:"Daren",race:"Dwarf",class:"Barbarian",appearance:"Broad build, copper-red beard, broken nose, and old clan tattoos.",personality:"Blunt, loyal, stubborn, protective, and unexpectedly gentle with children.",bio:"The last survivor of a disgraced clan, Daren wanders in search of a place to belong.",goals:"Clear his clan's name and find the survivors scattered after the siege.",secrets:"He carries a map showing a hidden escape route from the night of the siege.",behavior:"Values actions over promises and laughs loudly when at ease."},
+{id:"vigil",name:"Vigil",race:"Tiefling",class:"Paladin",appearance:"Crimson skin, swept-back horns, dark braided hair, and a weathered silver pendant.",personality:"Serious, compassionate, principled, and quietly uncertain.",bio:"Raised to believe their blood made them dangerous, Vigil chose an oath of protection.",goals:"Build a sanctuary where the unwanted can live without fear.",secrets:"The order that trained Vigil has begun hunting former members.",behavior:"Measures words carefully and steps between danger and strangers."}
+];
+let customWorld={name:"My Kingdom",setting:"A medieval fantasy realm",conflict:"An old power is awakening",tone:"Mysterious and adventurous"};
+function persistLibrary(){localStorage.setItem("hb-character-library",JSON.stringify(library))}
+function renderWorlds(){let box=$f("fdWorldList");box.innerHTML="";worlds.forEach(w=>{let d=document.createElement("div");d.className="worldCard"+(selectedWorld.id===w.id?" active":"");d.innerHTML=`<div class="symbol">${w.symbol}</div><div><b>${w.name}</b><p>${w.desc}</p></div>`;d.onclick=()=>{selectedWorld=w;renderWorlds()};box.appendChild(d)})}
+function renderHeroes(){let box=$f("fdHeroList");box.innerHTML="";library.forEach(c=>{let d=document.createElement("div");d.className="heroCard"+(selectedHero&&selectedHero.id===c.id?" active":"");let img=c.id==="nael"?"nael":c.id==="sage"?"sage":c.id==="devon"?"devon":c.id==="daren"?"daren":c.id==="vigil"?"vigil":null;d.innerHTML=`${img?`<img src="portraits/${img}.jpg">`:'<div class="portraitFallback">♙</div>'}<div style="flex:1"><b>${esc(c.name)}</b><p>${esc(c.class)} · ${esc(c.race)}</p><p>${esc(c.personality||"No personality written yet.")}</p></div><button class="cbtn" data-edit="${c.id}" style="font-size:13px;padding:9px">EDIT</button>`;d.onclick=e=>{if(e.target.closest("[data-edit]")){openEditor(c);return}selectedHero=c;renderHeroes()};box.appendChild(d)})}
+function openEditor(c){if(!c)return;editingId=c.id;let v=c;$f("fdEditorTitle").textContent="Customize "+c.name;["Name","Race","Class","Appearance","Personality","Bio","Goals","Secrets","Behavior"].forEach(k=>$f("ed"+k).value=v[k.toLowerCase()]||"");show("fdEditor")}
+function saveEditor(){let c=library.find(x=>x.id===editingId);if(!c){toast("Could not find that character.");show("fdCharactersPage");return;}["Name","Race","Class","Appearance","Personality","Bio","Goals","Secrets","Behavior"].forEach(k=>c[k.toLowerCase()]=$f("ed"+k).value.trim());if(!c.name)c.name="Wanderer";let i=library.findIndex(x=>x.id===editingId);if(i>=0)library[i]=c;selectedHero=c;persistLibrary();renderHeroes();show("fdCharactersPage")}
+function useHero(){if(!selectedHero){alert("Choose or create a character first.");return}state.character={...selectedHero,level:1};state.character.name=selectedHero.name;state.selectedCharacterId=selectedHero.id;save()}
+
+function hbPick(a){return a[Math.floor(Math.random()*a.length)]}
+function hbName(){return hbPick(["Aren","Mira","Thalen","Edda","Corin","Veyra","Bram","Isolde","Kellan","Nyra","Orren","Liora","Fen","Maelis","Toren","Sylvi","Rurik","Anwen"])}
+function hbGenerateHero(){
+ const races=["Human","Elf","Dwarf","Halfling","Tiefling","Dragonborn","Half-Orc","Gnome"];
+ const classes=["Paladin","Druid","Rogue","Ranger","Fighter","Wizard","Warlock","Cleric","Bard","Barbarian","Sorcerer","Monk"];
+ const looks=["dark curls and storm-grey eyes","silver-blond hair and amber eyes","a shaved head, a crooked nose and green eyes","copper braids and a scattering of freckles","long black hair and a pale scar across one cheek","weathered skin, bright eyes and a calm expression","a lean frame, quick hands and a faded tattoo"];
+ const traits=["quietly observant, stubborn and fiercely loyal","witty, restless and slow to trust","kind-hearted but secretive when frightened","bold, curious and dangerously impulsive","patient, thoughtful and difficult to intimidate","charming in company but guarded when alone"];
+ const origins=["grew up among traveling merchants before a fire scattered the caravan","was raised in a remote monastery and left after receiving a mysterious letter","once served a noble house until a secret order forced them to flee","was an apprentice in a village that vanished from every map","spent years as a guide through the borderlands and knows too many old roads","was found as a child beside an ancient standing stone, with no memory of how they arrived"];
+ const goals=["discover who has been sending letters in their name","find a missing friend who may have joined a forbidden order","learn why their dreams show places they have never visited","repay a debt to someone they cannot remember","uncover the truth behind a family name erased from history","find a safe home before the past catches up"];
+ const secrets=["keeps a sealed letter they have never dared to open","sometimes hears a familiar voice in empty rooms","once made a promise to someone whose name is forgotten","carries a small object that grows warm near old magic","knows one detail about the local mystery but cannot explain how"];
+ const name=hbName();
+ return {id:"generated-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),name,race:hbPick(races),class:hbPick(classes),appearance:"They have "+hbPick(looks)+".",personality:hbPick(traits)+".",bio:"They "+hbPick(origins)+".",goals:hbPick(goals)+".",secrets:hbPick(secrets)+".",behavior:"Their choices and mannerisms will emerge through play.",level:1};
+}
+function hbGenerateWorld(){
+ const places=["Greyfen Reach","The Shattered Marches","Evershade Vale","The Cinder Coast","Mournwater","The Verdant Crown","Ashfall Basin","The Isles of Orra"];
+ const troubles=["villagers are forgetting the same three days","an ancient road has appeared where no road stood before","the river is carrying letters addressed to people not yet born","a noble heir vanished, leaving every portrait with its face scratched away","strange lights gather above abandoned watchtowers","someone is buying the names of the dead"];
+ const tones=["low-magic mystery","wild high fantasy","gothic folklore","frontier adventure","courtly intrigue","ancient ruins and lost magic"];
+ const name=hbPick(places), conflict=hbPick(troubles), tone=hbPick(tones);
+ return {id:"generated-world-"+Math.random().toString(36).slice(2,8),name,desc:"A "+tone+" tale in "+name+", where "+conflict+".",setting:tone,conflict,tone};
+}
+function hbGenerateCast(){
+ const roles=["an innkeeper with a careful smile","a traveling healer who refuses payment","a watch captain nearing retirement","a young mapmaker with ink-stained hands","a merchant who knows everyone's business","a quiet stranger who arrived before dawn"];
+ const motives=["protect a sibling from an old bargain","find the source of a growing sickness","leave town before a secret is exposed","prove a missing person is still alive","gain influence without being noticed","discover why the local shrine has gone silent"];
+ const castOut=[];
+ for(let i=0;i<4;i++){let n=hbName();castOut.push({name:n,role:hbPick(roles),personality:hbPick(["warm but wary","blunt and practical","charming and evasive","earnest and anxious","proud and observant"]),goal:hbPick(motives),secret:hbPick(["has been meeting someone after midnight","is hiding a map beneath the floorboards","owes a dangerous favor","has lied about where they came from","knows a detail about the central mystery"]),memories:[],relationship:0,location:"nearby"});}
+ return castOut;
+}
+
+function startAdventure(){
+ // Every New Story receives a newly generated hero, setting, cast and mystery.
+ selectedHero=hbGenerateHero();
+ selectedWorld=hbGenerateWorld();
+ state={...state};
+ state.day=1;state.hour=18;state.turn=0;state.place=hbPick(["The Lantern & Thistle","Mossbridge","The Crooked Mile","A roadside shrine","The village of Dunmere"]);
+ state.character={...selectedHero};
+ state.history=[
+  {type:"dm",text:`The first thing you notice is the weather: ${hbPick(["rain tapping against old glass","wind moving through the shutters","a fine silver mist curling beneath the door","snow gathering on the road outside"])}. You are in ${state.place}, in ${selectedWorld.name}. ${selectedWorld.desc}`},
+  {type:"dm",text:`You are ${selectedHero.name}, a ${selectedHero.race} ${selectedHero.class}. ${selectedHero.appearance} ${selectedHero.personality} ${selectedHero.bio} Somewhere ahead lies a reason to keep moving: ${selectedHero.goals}`},
+  {type:"dm",text:`Around you, unfamiliar faces begin to resolve from the room. None of them know what you will become to one another.`}
+ ];
+ state.journal=[`A new adventure began in ${selectedWorld.name}.`,selectedHero.bio];
+ state.inventory=["Travel cloak","Small coin purse","A curious keepsake"];
+ state.npcMemory={};state.relationships={};state.worldEvents=[];
+ state.activeWorld={...selectedWorld};state.cast=hbGenerateCast();
+ state.storySeed=Math.random().toString(36).slice(2)+Date.now().toString(36);
+ state.adventureId="adventure-"+state.storySeed;
+ state.pageHistory=state.history.slice(-12);
+ save();front.style.display="none";renderStory();toast("A brand-new adventure begins.");
+}
+$f("fdContinue").onclick=()=>{let raw=localStorage.getItem("hb-immersive");if(!raw){toast("No saved adventure yet. Start a new story.");return}try{state=JSON.parse(raw);ensureWorldMemory();state.pageHistory=state.pageHistory||state.history.slice(-12);front.style.display="none";renderStory();save();toast("Adventure loaded.")}catch(e){toast("That save could not be loaded.")}};
+$f("fdNew").onclick=()=>{selectedHero=null;show("fdWorlds");renderWorlds();};
+$f("fdWorldBack").onclick=()=>show("fdHome");
+$f("fdWorldNext").onclick=()=>{if(selectedWorld.id==="custom"){customWorld.name=prompt("Name your world:",customWorld.name)||customWorld.name;customWorld.setting=prompt("Describe your setting:",customWorld.setting)||customWorld.setting;customWorld.conflict=prompt("What conflict drives this story?",customWorld.conflict)||customWorld.conflict;selectedWorld={...selectedWorld,name:customWorld.name,desc:customWorld.setting+" — "+customWorld.conflict}}$f("fdWorldSummary").textContent=selectedWorld.name+" — "+selectedWorld.desc;selectedHero=library[0]||null;$f("fdChosenHero").textContent="A completely new hero will be created when your adventure begins.";show("fdStart")};
+$f("fdPickHero").onclick=()=>{returnToStart=true;renderHeroes();show("fdCharactersPage");};
+$f("fdStartBack").onclick=()=>show("fdWorlds");
+$f("fdBegin").onclick=()=>startAdventure();
+$f("fdCharactersBtn").onclick=()=>{returnToStart=false;renderHeroes();show("fdCharactersPage")};
+$f("fdHeroBack").onclick=()=>{if(returnToStart){show("fdStart");returnToStart=false}else show("fdHome")};
+$f("fdUseHero").onclick=()=>{if(!selectedHero){alert("Select a character first.");return}if(returnToStart){$f("fdChosenHero").textContent=selectedHero.name+" · "+selectedHero.class+" · "+selectedHero.race;show("fdStart");returnToStart=false}else{useHero();toast(selectedHero.name+" selected for your next adventure.")}};
+$f("edCancel").onclick=()=>{renderHeroes();show("fdCharactersPage")};
+$f("edSave").onclick=saveEditor;
+front.querySelectorAll("[data-home]").forEach(b=>b.onclick=()=>show("fdHome"));
+$f("fdProfileBtn").onclick=()=>{$f("fdProfileText").textContent="Your adventures and characters are saved on this device. Character templates: "+library.length+". Current adventure: "+(state.activeWorld?.name||"No active adventure")+". Day "+state.day+".";show("fdProfilePage")};
+$f("fdReset").onclick=()=>{if(confirm("Delete the saved adventure on this device? Your character library will remain.")){localStorage.removeItem("hb-immersive");toast("Adventure save cleared.")}};
+renderWorlds();renderHeroes();show("fdHome");$f("fdHome").style.display="block";
+})();
+</script></body></html>
+<style id="hearthbound-brand-identity">
+:root{color-scheme:dark}
+html,body{background:#0b151b;color:#e3e9df}
+#app{background:
+ radial-gradient(ellipse at 50% 38%,#3a8a8250,transparent 45%),
+ linear-gradient(180deg,#18313a 0%,#14272e 48%,#0b171d 100%)}
+#app:before{background:
+ linear-gradient(90deg,#071116b8 0%,transparent 18%,transparent 82%,#071116b8 100%),
+ linear-gradient(0deg,#09151a 0%,transparent 28%,#08151a99 100%),
+ radial-gradient(ellipse at 50% 70%,#b96f4530,transparent 48%)}
+header{background:linear-gradient(180deg,#0b171de8,transparent)}
+.brand{color:#b9ded2;letter-spacing:3.5px;text-shadow:0 2px 10px #000}
+.headerline{background:linear-gradient(90deg,transparent,#4d827b,#bd805a,#4d827b,transparent);opacity:.85}
+.medallion{background:radial-gradient(circle at 35% 30%,#b9ddd0,#4d8d82 62%,#28514d);border:2px solid #d29a70;color:#102127;box-shadow:0 0 0 3px #15272b,0 0 18px #69b3a544}
+.menuToggle{border-color:#a87557;background:#13252bdc;color:#d9b18b}
+#storyCard{background:linear-gradient(135deg,#0b1b20dc,#13272bd1);border-color:#5b9388;box-shadow:0 14px 38px #0009}
+#storyCard:before,#storyCard:after{background:linear-gradient(90deg,transparent,#4f897f,#d39b70,#4f897f,transparent)}
+.entry{color:#d6e9dc;text-shadow:0 2px 6px #000c}
+.entry.dm{color:#dce9df}
+.entry.dm strong{color:#9cc7b8}
+.entry.dialogue{border-left-color:#c28a65;color:#f0d8b9}
+.entry.dialogue strong{color:#e0a77d}
+.entry.you{color:#c8e5da;background:#132b2cdd;border-color:#477b72;border-left-color:#d19a70}
+.divider:before,.divider:after{background:linear-gradient(90deg,transparent,#548f83,#d29b72)}
+.divider span{color:#d9a47b;text-shadow:0 0 10px #c77d4b66}
+.prompt{color:#b8d9ce}
+.diamond{background:linear-gradient(135deg,#e2b18a,#9a5e43 48%,#d6a17b);border-color:#edc49e;box-shadow:0 0 0 4px #102127,0 0 20px #000b}
+.diamond:after{border-color:#f7d5b3}
+#composer{border-color:#5c9a8d;background:#0c1c20f2}
+#action{color:#e0e9dc}
+#send{background:linear-gradient(135deg,#b9d9cb,#5e9b8b);color:#102126;border-color:#c3e1d3}
+.bottom{background:linear-gradient(0deg,#09151a 0%,#0b191deF 75%,transparent)}
+.bottom button{background:linear-gradient(180deg,#193239,#102127);border-color:#547e77;color:#d0e5da}
+.bottom button span{color:#d9a17b}
+.drawer{background:linear-gradient(180deg,#173139fa,#0c1b20fa);border-left-color:#b77b5a}
+.drawer h2{color:#b9d9cc}
+.drawer button{border-color:#54877d;background:#173036;color:#dce9df}
+#toast{background:#17343a;color:#d8e9dd;border:1px solid #5e9486}
+#frontdoor{background:linear-gradient(180deg,#1a3840,#0d1c22)}
+#frontdoor .logo{color:#c2e0d4;text-shadow:0 3px 18px #000}
+#frontdoor .tag{color:#d6a17b}
+#frontdoor .menuBtn{border-color:#6d9c90;background:linear-gradient(135deg,#1b393d,#102329);color:#d8e9df}
+#frontdoor .menuBtn small{color:#a9c8bb}
+#frontdoor .subhead,#creation .ctitle,#creation .csection{color:#d7a27c}
+#frontdoor .worldCard,#frontdoor .heroCard,#creation .cpanel,#creation .premade{border-color:#57877e;background:#142b30}
+#frontdoor .worldCard b,#frontdoor .heroCard b,#creation .premade b{color:#c6e0d4}
+#frontdoor .worldCard p,#frontdoor .heroCard p,#creation .intro,#creation .premade span{color:#bdcfc4}
+#frontdoor input,#frontdoor select,#frontdoor textarea,#creation .crow select,#creation .crow input,#creation select,#creation .carea{border-color:#527f78;background:#0e2025;color:#e1e9dd}
+#frontdoor .menuBtn.primary,#frontdoor .cbtn.gold,#creation .cbtn.primary{background:linear-gradient(135deg,#b9d9cb,#5e9b8b);color:#102126;border-color:#c5e1d5}
+#creation{background:linear-gradient(180deg,#10262bfa,#0d1c21fa),radial-gradient(ellipse at 50% 25%,#4c8f8333,transparent 65%)}
+#creation .intro{color:#bdcfc4}
+#creation .cstat{color:#bcd2c5;border-color:#547a73}
+#abilities span,#character span,#inventory span,.bottom button span{filter:drop-shadow(0 1px 2px #0008)}
+</style>
+<style id="hearthbound-v12-phone-friendly">
+/* Original Hearthbound marks */
+.medallion{display:grid;place-items:center}
+.medallion span{font:800 11px/1 Arial,sans-serif;letter-spacing:1px;color:#102126;border:1px solid #315b54;border-radius:50%;width:27px;height:27px;display:grid;place-items:center;background:#c3e0d3}
+.hbicon{display:inline-flex!important;align-items:center;justify-content:center;width:28px;height:25px;font:700 22px/1 Georgia,serif!important;color:#d7a27c!important;filter:none!important}
+/* Friendlier mobile layout and touch targets */
+html,body{min-height:100%;overscroll-behavior-y:contain}
+#app{min-height:100dvh;padding-bottom:env(safe-area-inset-bottom)}
+header{height:68px}
+.brand{font-size:17px;letter-spacing:2.8px}
+.medallion{width:46px;height:46px}
+.menuToggle{min-width:44px;min-height:48px;border-radius:12px}
+#storyCard{top:12%;bottom:31%;left:4%;right:4%;padding:16px 14px 12px;border-radius:14px;overflow:hidden}
+#storyContent{height:calc(100% - 28px);overflow-y:auto;overscroll-behavior:contain;padding:8px 3px 22px;scrollbar-width:thin;scrollbar-color:#54877d transparent}
+.entry{font-size:clamp(18px,4.9vw,24px);line-height:1.48;margin:0 0 19px}
+.entry.dm strong{font-size:10px;letter-spacing:2.3px;margin-bottom:8px}
+.entry.dialogue{padding-left:11px}
+.entry.dialogue strong{font-size:16px}
+.entry.you{font-size:16px;line-height:1.45;padding:11px 13px;margin-left:7%}
+.divider{margin-bottom:12px}
+.prompt{bottom:20%;font-size:17px;text-align:center;width:100%;padding:0 12px;box-sizing:border-box}
+.diamond{width:49px;height:49px;margin-top:10px}
+#composer{left:4%;right:4%;bottom:calc(76px + env(safe-area-inset-bottom));height:58px;display:flex;gap:7px;padding:5px;border-radius:14px}
+#action{min-width:0;flex:1;font-size:16px;padding:8px 12px;border:0;outline:none}
+#send{min-width:76px;min-height:46px;border-radius:10px;font-size:15px;font-weight:700}
+.bottom{height:76px;gap:7px;padding:5px 9px max(9px,env(safe-area-inset-bottom));box-sizing:border-box}
+.bottom button{min-width:0;min-height:58px;flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;padding:6px 2px 4px;font-size:10px;letter-spacing:.5px;line-height:1.1;border-radius:11px 11px 0 0}
+.bottom button span{font-size:21px;line-height:1}
+.drawer{width:min(88vw,420px);max-width:88vw;padding:22px 18px calc(22px + env(safe-area-inset-bottom));box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain}
+.drawer h2{font-size:24px;line-height:1.2;margin:8px 0 16px}
+.drawer button{min-height:44px;padding:10px 13px}
+#drawerBody{font-size:15px;line-height:1.55}
+#drawerBody p{margin:0 0 14px}
+#frontdoor .menuBtn{min-height:58px;padding:12px 15px;border-radius:12px}
+#frontdoor .worldCard,#frontdoor .heroCard,#creation .cpanel,#creation .premade{border-radius:12px}
+#frontdoor input,#frontdoor select,#frontdoor textarea,#creation .crow select,#creation .crow input,#creation select,#creation .carea{min-height:44px;padding:10px 12px}
+#frontdoor .actions button,#frontdoor .cbtn,#creation .cbtn{min-height:44px;padding:10px 14px;border-radius:10px}
+@media(max-height:700px){
+ #storyCard{top:10%;bottom:33%;padding:11px 12px 8px}
+ .entry{font-size:18px;line-height:1.4;margin-bottom:14px}
+ .prompt{bottom:19%;font-size:15px}
+ .diamond{width:43px;height:43px}
+ #composer{height:53px}
+ .bottom{height:70px}
+}
+@media(min-width:600px){
+ #storyCard{left:8%;right:8%;top:12%;bottom:30%;padding:24px}
+ .entry{font-size:25px}
+}
+</style>
+<style id="hearthbound-v13-page-turn">
+.prompt{position:absolute;left:5%;right:5%;bottom:calc(76px + 64px + env(safe-area-inset-bottom));height:24px;display:flex;align-items:center;justify-content:center;text-align:center;font:italic 16px Georgia,serif;color:#b9d9ce;z-index:4;text-shadow:0 2px 5px #000;background:none}
+.diamond,#actBtn{display:none!important}
+#composer{display:flex!important;left:4%;right:4%;bottom:calc(76px + env(safe-area-inset-bottom));height:56px;gap:7px;padding:5px;border-radius:14px;z-index:8}
+#composer.show{display:flex!important}
+#action{min-width:0;flex:1;font-size:16px;padding:8px 12px}
+#send{min-width:76px;min-height:44px;border-radius:10px;font-size:15px;font-weight:700}
+#storyCard{bottom:calc(76px + 64px + 24px + 56px + 28px + env(safe-area-inset-bottom));}
+#storyContent{overflow-y:auto;overscroll-behavior:contain}
+@media(max-height:700px){
+ #storyCard{bottom:calc(70px + 64px + 24px + 53px + 22px + env(safe-area-inset-bottom))}
+ .prompt{bottom:calc(70px + 58px + env(safe-area-inset-bottom))}
+ #composer{bottom:calc(70px + env(safe-area-inset-bottom));height:53px}
+}
+</style>
+<style id="hearthbound-v14-control-fixes">
+#frontdoor{z-index:60}
+#creation{z-index:55}
+.drawer{z-index:45;pointer-events:auto}
+.drawer.open{display:block;visibility:visible;transform:translateX(0)}
+.drawer button,.bottom button,.menuToggle,#send{touch-action:manipulation;cursor:pointer}
+.drawer button{width:auto;max-width:100%;margin:5px 4px 5px 0}
+#closeDrawer{position:sticky;bottom:0;z-index:2}
+.bottom button{min-height:58px}
+#toast{z-index:100}
+</style>
+
+<style id="hearthbound-hero-panels">
+#heroHub{display:none;position:fixed;inset:0;z-index:90;background:rgba(3,12,15,.82);backdrop-filter:blur(7px);padding:calc(14px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));box-sizing:border-box}
+#heroHub.open{display:flex;align-items:center;justify-content:center}
+.hh-shell{position:relative;width:min(100%,560px);height:min(91dvh,900px);display:flex;flex-direction:column;background:linear-gradient(155deg,#173238,#102327 55%,#142b2b);border:1px solid #6e9b91;border-radius:23px;box-shadow:0 22px 70px #000b,inset 0 0 0 4px #ffffff08;overflow:hidden;color:#e6eee4}
+.hh-shell:before{content:"";position:absolute;inset:7px;border:1px solid #c18d6d55;border-radius:17px;pointer-events:none}
+.hh-close{position:absolute;right:14px;top:13px;z-index:2;width:42px;height:42px;border-radius:50%;border:1px solid #d6a17e;background:#19383a;color:#f1c19d;font-size:27px}
+.hh-heading{text-align:center;padding:22px 52px 14px;flex:none}
+.hh-kicker{font:700 9px Arial,sans-serif;letter-spacing:3px;color:#d6a17e}
+.hh-heading h2{font:26px Georgia,serif;margin:7px 0 5px;color:#e7d7a8}
+.hh-heading p{font:13px Arial,sans-serif;color:#a9c7bc;margin:0}
+.hh-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:0 13px 12px;flex:none}
+.hh-tabs button{min-height:43px;border-radius:12px;border:1px solid #557c75;background:#102327;color:#bdd0c4;font:700 10px Arial,sans-serif;letter-spacing:.5px}
+.hh-tabs button.active{background:#c18d6d;color:#172729;border-color:#e2b08e}
+.hh-content{overflow:auto;overscroll-behavior:contain;padding:4px 16px 22px;flex:1;scrollbar-width:thin;scrollbar-color:#6e9b91 transparent}
+.hh-hero{display:flex;align-items:center;gap:15px;padding:15px;background:#ffffff08;border:1px solid #527a72;border-radius:17px}
+.hh-avatar{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;background:linear-gradient(145deg,#c18d6d,#e1c18b);color:#183136;font:28px Georgia,serif}
+.hh-hero h3{font:23px Georgia,serif;color:#f0dfb5;margin:0 0 5px}.hh-hero p{margin:0 0 8px;color:#bdd0c4;font:13px Arial}
+.hh-level,.hh-tag{font:700 9px Arial;letter-spacing:1px;color:#e3b18e}
+.hh-vitals{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 18px}
+.hh-vitals>div{background:#0b1c20;border:1px solid #365b58;border-radius:13px;padding:11px}
+.hh-vitals small{display:block;color:#91b4a8;font:9px Arial;letter-spacing:1.5px}.hh-vitals b{display:block;margin:5px 0;color:#e8dfc1;font:16px Georgia}
+.hh-vitals i{display:block;height:5px;background:#29413f;border-radius:5px;overflow:hidden}.hh-vitals em{display:block;height:100%;background:#c18d6d;border-radius:5px}
+.hh-content h4{font:700 10px Arial;letter-spacing:2px;color:#d6a17e;margin:18px 2px 10px}
+.hh-statgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.hh-stat{position:relative;display:grid;grid-template-columns:42px 1fr;align-items:center;gap:1px 9px;background:#ffffff08;border:1px solid #385d58;border-radius:13px;padding:10px}
+.hh-stat b{grid-row:span 2;width:38px;height:38px;border-radius:12px;background:#264b49;display:grid;place-items:center;color:#e7c39b;font:19px Georgia}
+.hh-stat span{font:700 12px Arial;color:#e1e8d9}.hh-stat small{font:10px Arial;color:#9bb8ad}
+.hh-note{margin-top:14px;padding:14px;border-left:3px solid #c18d6d;background:#ffffff08;border-radius:0 12px 12px 0;color:#bcd0c4;font:13px/1.5 Arial}
+.hh-note b{color:#e4c69f}.hh-note p{margin:5px 0 0}
+.hh-switch{display:flex;gap:8px;background:#0b1d20;border-radius:13px;padding:5px;margin:3px 0 13px}.hh-switch button{flex:1;min-height:39px;border:0;border-radius:10px;background:transparent;color:#a8c3b8;font:700 10px Arial;letter-spacing:1px}.hh-switch button.active{background:#c18d6d;color:#152a2c}
+.hh-card{padding:14px;margin:0 0 12px;border:1px solid #537b73;border-radius:16px;background:linear-gradient(145deg,#1c3a3c,#12282b)}
+.hh-cardtop{display:flex;align-items:center;gap:10px}.hh-token{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:#2b514d;color:#e4b18b;font-size:21px}.hh-cardtop div{flex:1}.hh-cardtop b{display:block;color:#e9dfc1;font:17px Georgia}.hh-cardtop small{display:block;color:#9fbcb1;font:10px Arial;margin-top:4px}
+.hh-card p{font:13px/1.5 Arial;color:#c0d1c6}.hh-use,.hh-add button{min-height:39px;padding:0 15px;border-radius:10px;border:1px solid #d4a17f;background:#c18d6d;color:#152a2c;font:700 12px Arial}
+.hh-summary{display:flex;justify-content:space-between;color:#d8ad8a;font:700 9px Arial;letter-spacing:1px;padding:8px 2px 12px}
+.hh-item{display:flex;align-items:center;gap:11px;padding:11px 4px;border-bottom:1px solid #ffffff18}.hh-itemicon{width:38px;height:38px;border-radius:12px;background:#264947;display:grid;place-items:center;color:#e3b08c;font-size:20px}.hh-item div{flex:1;min-width:0}.hh-item b{display:block;color:#e7e6d4;font:14px Arial;overflow-wrap:anywhere}.hh-item small{display:block;color:#91b1a5;font:10px Arial;margin-top:4px}.hh-item button{width:34px;height:34px;border-radius:10px;border:1px solid #6a8e84;background:#173235;color:#e7b28f;font-size:20px}
+.hh-add{display:flex;gap:7px;margin-top:15px}.hh-add input{min-width:0;flex:1;border:1px solid #557b72;border-radius:11px;background:#0c2024;color:#edf0e5;padding:0 12px;font-size:14px}
+.hh-gearintro{color:#b8cdc1;font:13px/1.5 Arial;margin:5px 0 14px}.hh-geargrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.hh-slot{padding:12px;border:1px solid #557b72;background:#ffffff08;border-radius:13px;min-width:0}.hh-slot small{display:block;color:#d5a17f;font:700 9px Arial;letter-spacing:1px}.hh-slot b{display:block;min-height:36px;margin:7px 0;color:#e6e3d0;font:13px/1.35 Arial;overflow-wrap:anywhere}.hh-slot button{min-height:34px;width:100%;border-radius:9px;border:1px solid #547b72;background:#173538;color:#c5d9cb;font:11px Arial}
+.hh-empty{padding:24px;text-align:center;color:#a9c4b8;font:14px/1.5 Arial}
+@media(max-height:700px){.hh-heading{padding:14px 48px 10px}.hh-heading h2{font-size:22px}.hh-tabs button{min-height:39px}.hh-content{padding-top:0}.hh-vitals{margin:8px 0 12px}}
+</style>
+
