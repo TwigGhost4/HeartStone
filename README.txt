@@ -20,3 +20,14 @@ New Story now generates a fresh character, world, opening scene, and NPC cast ea
 
 PWA-READY PACKAGE
 Upload the contents of this Hearthbound folder to an HTTPS static host. Open the HTTPS address in Chrome on Android, then use Chrome menu > Install app (or Add to Home screen). Future releases can be deployed to the same address; the service worker cache version must be bumped for each release.
+
+
+VERSION 18 — FOUR ADVENTURE SAVE SLOTS
+- Profile now contains four independent adventure slots.
+- Save the current adventure into any empty slot.
+- Overwrite asks for confirmation and replaces only the selected slot.
+- Load any occupied slot to continue that adventure.
+- Autosaving updates only the slot currently being played; a brand-new story does not overwrite an existing slot.
+- The existing quick Continue autosave remains available separately.
+
+All saves are stored locally in the browser on this device. Clearing browser site data can erase them; export/backup is not yet included.

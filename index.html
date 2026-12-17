@@ -151,6 +151,7 @@ const cast=[
 {name:"Tavia Wren",role:"Apprentice healer",traits:"curious, brave, impatient",goal:"prove the old well is poisoning the village",secret:"She has already taken a sample from the well.",mood:"curious",trust:0,memories:[]},
 {name:"Sera",role:"Scholar",traits:"quiet, observant, sharp",goal:"learn why the village bells ring without being touched",secret:"She heard the bells ring beneath the earth.",mood:"thoughtful",trust:0,memories:[]}
 ];
+let activeSaveSlot=null;
 let state={day:1,hour:18,place:"The Ashen Stag Inn",weather:"Autumn dusk",turn:0,history:[
 {type:"dm",text:"The Ashen Stag is crowded against the chill of an autumn evening. Firelight moves over old beams and rain-dark cloaks. At a table near the hearth, Rowan and Tavia are speaking in low voices."},
 {type:"dialogue",who:"Tavia",text:"“I'm telling you, the water changed before the bells started.”"},
@@ -194,7 +195,9 @@ function simulateNpcLife(){
   if(state.turn%4===0)add("dm","While you are occupied, the others continue their own conversation. The village does not stop moving simply because you are quiet.");
  }
 }
-function save(){ensureWorldMemory();try{localStorage.setItem("hb-immersive",JSON.stringify(state));return true}catch(e){toast("Save failed: phone storage may be full.");return false}}
+function readSaveSlots(){try{let a=JSON.parse(localStorage.getItem("hb-save-slots")||"[]");return Array.from({length:4},(_,i)=>a[i]||null)}catch(e){return [null,null,null,null]}}
+function writeSaveSlots(a){localStorage.setItem("hb-save-slots",JSON.stringify(a))}
+function save(){ensureWorldMemory();try{localStorage.setItem("hb-immersive",JSON.stringify(state));if(activeSaveSlot!==null){let slots=readSaveSlots();slots[activeSaveSlot]={...(slots[activeSaveSlot]||{}),id:activeSaveSlot,state:JSON.parse(JSON.stringify(state)),updatedAt:new Date().toISOString(),title:state.adventureName||state.activeWorld?.name||selectedWorld?.name||"Untitled Adventure",hero:state.character?.name||"Unknown hero",world:state.activeWorld?.name||state.place||"Unknown world"};writeSaveSlots(slots)}return true}catch(e){toast("Save failed: phone storage may be full.");return false}}
 function load(){try{let x=JSON.parse(localStorage.getItem("hb-immersive"));if(x&&x.history)state=x}catch(e){}ensureWorldMemory()}
 function toast(t){let el=$("#toast");el.textContent=t;el.style.display="block";setTimeout(()=>el.style.display="none",1700)}
 function resolveAction(raw){let s=raw.toLowerCase();state.turn++;state.pageHistory=[];rememberPlayerAction(raw);add("you",raw);
@@ -218,7 +221,7 @@ $("#send").onclick=()=>{let v=$("#action").value.trim();if(v){resolveAction(v);$
 $("#action").addEventListener("keydown",e=>{if(e.key==="Enter")$("#send").click()});
 $("#menuToggle").onclick=()=>$("#drawer").classList.toggle("open");
 $("#closeDrawer").onclick=()=>$("#drawer").classList.remove("open");
-$("#saveGame").onclick=()=>{save();toast("Adventure saved on this phone.");};
+$("#saveGame").onclick=()=>{$("#drawer").classList.remove("open");const p=document.getElementById("fdProfileBtn");if(p)p.click();};
 $("#returnTitle").onclick=()=>{save();$("#drawer").classList.remove("open");const title=document.getElementById("frontdoor");if(title){title.style.display="block";const home=title.querySelector("#fdHome");title.querySelectorAll("section").forEach(s=>{s.hidden=s.id!=="fdHome";s.style.display=s.id==="fdHome"?"block":"none";});}toast("Adventure saved.");};
 /* old panel handlers replaced below */
 const hh=$('#heroHub'), hhContent=$('#hhContent');
@@ -391,10 +394,15 @@ root.classList.remove("open");toast(`Welcome, ${c.name}. Your journey begins.`);
 const peopleBtn=document.createElement("button");peopleBtn.innerHTML="<span class=\"hbicon\">◎</span>People";peopleBtn.onclick=()=>{
  let saved={};try{saved=JSON.parse(localStorage.getItem("hb-immersive")||"{}")}catch(e){}
  const mem=saved.npcMemory||{};
- const names=["Mara Venn","Rowan Vale","Tavia Wren","Sera"];
- const descriptions={"Mara Venn":"Innkeeper · Protects the Ashen Stag","Rowan Vale":"Wayfarer · Searching for someone lost on the north road","Tavia Wren":"Apprentice healer · Investigating the poisoned well","Sera":"Scholar · Studying the impossible village bells"};
- const body=names.map(name=>{let m=mem[name]||{memories:[],trust:0,mood:"guarded"};let recent=(m.memories||[]).slice(0,3).map(x=>`<li>${String(x.detail).replace(/[<>&]/g,"")}</li>`).join("");return `<div style="border-bottom:1px solid #77663d;padding:12px 0"><b style="color:#e7d28a">${name}</b><p>${descriptions[name]}</p><p>Mood: ${m.mood||"watchful"} · Trust: ${m.trust||0}</p><p>Recent memories:</p><ul>${recent||"<li>No memories yet.</li>"}</ul><p>Private ambition: ${m.goal||"Not yet discovered."}</p></div>`}).join("");
- openDrawer("People & Memories",`<p>These characters keep track of important moments, their own goals, and their changing relationships.</p>${body}`);
+ const people=Array.isArray(saved.discoveredNPCs)?saved.discoveredNPCs:[];
+ const names=[...new Set(people.map(p=>typeof p==="string"?p:p.name).filter(Boolean))];
+ const body=names.map(name=>{
+  const person=people.find(p=>(typeof p==="string"?p:p.name)===name)||{};
+  const m=mem[name]||{};
+  const recent=(m.memories||person.memories||[]).slice(0,3).map(x=>`<li>${esc(String(x.detail||x))}</li>`).join("");
+  return `<div style="border-bottom:1px solid #77663d;padding:12px 0"><b style="color:#e7d28a">${esc(name)}</b><p>${esc(person.role||"Person met during your journey")}</p><p>Mood: ${esc(m.mood||person.mood||"Unknown")} · Trust: ${m.trust||person.trust||0}</p><p>Recent memories:</p><ul>${recent||"<li>No memories yet.</li>"}</ul><p>Private ambition: ${esc(m.goal||person.goal||"Not yet discovered.")}</p></div>`;
+ }).join("");
+ openDrawer("People & Memories",`<p>People appear here after you meet them during your journey. Their memories and relationships will grow as your story unfolds.</p>${body||"<p>You haven't met anyone yet. Your journey begins alone.</p>"}`);
 };
 $("#app .bottom").appendChild(peopleBtn);
 const oldChar=$("#character");if(oldChar)oldChar.onclick=()=>openDrawer("Character",`<p><b>${esc(state.character.name||"Traveler")}</b></p><p>Class: ${esc(state.character.class||"Unchosen")}</p><p>Race: ${esc(state.character.race||"Unchosen")}</p><p>Level: ${state.character.level||1}</p><p>Day ${state.day} · ${esc(state.place)}</p><p>To edit or change heroes, return to the main menu and choose Characters.</p>`);
@@ -424,6 +432,13 @@ const oldChar=$("#character");if(oldChar)oldChar.onclick=()=>openDrawer("Charact
 #frontdoor .back{background:#17211f;color:#ead9a8}
 #frontdoor .portraitFallback{width:76px;height:76px;border-radius:50%;border:2px solid #d8c47e;display:grid;place-items:center;font-size:32px;background:#293a36}
 #frontdoor .smallnote{color:#bdb18e;font:12px/1.5 system-ui}
+#frontdoor .saveSlot{border:1px solid #9b8750;border-radius:12px;padding:13px;margin:12px 0;background:linear-gradient(145deg,#1b2926,#111a19)}
+#frontdoor .saveSlot h3{color:#ead38c;font:18px Georgia;margin:0 0 5px}
+#frontdoor .saveSlot p{font:13px/1.45 system-ui;color:#c8bd9e;margin:4px 0}
+#frontdoor .slotActions{display:flex;gap:8px;margin-top:10px}
+#frontdoor .slotActions button{flex:1;padding:10px 6px;font-size:13px}
+#frontdoor .emptySlot{color:#a99d7d;font-style:italic}
+
 </style>
 <script>
 (()=>{
@@ -440,23 +455,25 @@ front.innerHTML=`
 </section>
 <section id="fdWorlds" hidden><div class="subhead">Choose Your Story</div><p class="smallnote">Each world has its own setting, conflict, and cast. Your character can travel through a story shaped by your choices.</p>
 <div id="fdWorldList"></div><div class="actions"><button class="cbtn back" id="fdWorldBack">BACK</button><button class="cbtn gold" id="fdWorldNext">NEXT ›</button></div></section>
-<section id="fdStart" hidden><div class="subhead">Begin Your Adventure</div><p id="fdWorldSummary" class="smallnote"></p><div class="cpanel"><div class="csection">Your Hero</div><div id="fdChosenHero">No character selected yet.</div><button class="cbtn" id="fdPickHero" style="width:100%">CHOOSE / CUSTOMIZE CHARACTER</button></div><label class="field">Adventure title<input id="fdAdventureName" value="A Tale Yet Untold"></label><div class="actions"><button class="cbtn back" id="fdStartBack">BACK</button><button class="cbtn gold" id="fdBegin">BEGIN STORY</button></div></section>
+<section id="fdStart" hidden><div class="subhead">Shape Your Beginning</div><p id="fdWorldSummary" class="smallnote"></p><div class="cpanel"><div class="csection">Your Hero</div><div id="fdChosenHero">A new hero will be created for this adventure.</div><button class="cbtn" id="fdPickHero" style="width:100%">CHOOSE / CUSTOMIZE CHARACTER</button></div><label class="field">Character backstory (optional)<textarea id="fdBackstory" placeholder="Where did you come from? What shaped you? Any old friends, enemies, promises, or secrets?"></textarea></label><label class="field" id="fdCustomOpeningWrap" hidden>Describe your own opening scene<textarea id="fdCustomOpening" placeholder="Describe exactly where you begin and what is happening around you..."></textarea></label><label class="field">Adventure title<input id="fdAdventureName" value="A Tale Yet Untold"></label><div class="actions"><button class="cbtn back" id="fdStartBack">BACK</button><button class="cbtn gold" id="fdBegin">BEGIN STORY</button></div></section>
 <section id="fdCharactersPage" hidden><div class="subhead">Character Library</div><p class="smallnote">Premade heroes are templates. Edit every detail, or create a completely new character.</p><div id="fdHeroList"></div><div class="actions"><button class="cbtn back" id="fdHeroBack">BACK</button><button class="cbtn gold" id="fdUseHero">USE SELECTED</button></div><div class="actions"><button class="cbtn back" data-home>MAIN MENU</button></div></section>
 <section id="fdEditor" hidden><div class="subhead" id="fdEditorTitle">Customize Character</div>
 <label class="field">Name<input id="edName"></label><div class="two"><label class="field">Race<select id="edRace"><option>Human</option><option>Elf</option><option>Dwarf</option><option>Halfling</option><option>Tiefling</option><option>Half-Orc</option><option>Dragonborn</option><option>Gnome</option></select></label><label class="field">Class<select id="edClass"><option>Fighter</option><option>Rogue</option><option>Wizard</option><option>Warlock</option><option>Paladin</option><option>Ranger</option><option>Cleric</option><option>Barbarian</option><option>Bard</option><option>Druid</option><option>Sorcerer</option><option>Monk</option><option>Artificer</option><option>Blood Hunter</option><option>Necromancer</option><option>Shaman</option><option>Spellblade</option><option>Knight</option><option>Witch</option></select></label></div>
 <label class="field">Appearance<textarea id="edAppearance"></textarea></label><label class="field">Personality & mannerisms<textarea id="edPersonality"></textarea></label><label class="field">Backstory / biography<textarea id="edBio"></textarea></label><label class="field">Ambitions & goals<textarea id="edGoals"></textarea></label><label class="field">Secrets<textarea id="edSecrets"></textarea></label><label class="field">How they behave around others<textarea id="edBehavior"></textarea></label>
 <div class="actions"><button class="cbtn back" id="edCancel">CANCEL</button><button class="cbtn gold" id="edSave">SAVE CHARACTER</button></div></section>
-<section id="fdProfilePage" hidden><div class="subhead">Your Profile</div><div class="cpanel"><p id="fdProfileText"></p><button class="cbtn" id="fdReset">RESET LOCAL SAVE</button></div><div class="actions"><button class="cbtn back" data-home>MAIN MENU</button></div></section>`;
+<section id="fdProfilePage" hidden><div class="subhead">Your Adventures</div><p class="smallnote">Four independent save slots. Saving over a filled slot permanently replaces only that adventure.</p><div id="fdSaveSlots"></div><div class="cpanel"><p id="fdProfileText" class="smallnote"></p><button class="cbtn" id="fdReset">RESET CURRENT AUTOSAVE</button></div><div class="actions"><button class="cbtn back" data-home>MAIN MENU</button></div></section>`;
 app.appendChild(front);
 const $f=id=>front.querySelector("#"+id);
 const sections=["fdHome","fdWorlds","fdStart","fdCharactersPage","fdEditor","fdProfilePage"];
 function show(id){sections.forEach(x=>{const el=$f(x);if(!el)return;const active=x===id;el.hidden=!active;el.style.display=active?"block":"none";});}
 const worlds=[
-{id:"briar",name:"The Bells Beneath Briar Glen",symbol:"🔔",desc:"A rain-soaked village, a poisoned well, and bells that ring from beneath the earth. Mystery, friendships, and old secrets."},
-{id:"crown",name:"The Ashes of the Crown",symbol:"♛",desc:"A kingdom without a ruler. Noble houses bargain, old alliances fracture, and a lost heir may change everything."},
-{id:"wild",name:"The Wildwood Oath",symbol:"🌲",desc:"An ancient forest is swallowing the borderlands. Rangers, spirits, and forgotten gods all want something from you."},
-{id:"custom",name:"Create Your Own World",symbol:"✧",desc:"Set the genre, place, conflict, atmosphere, and opening premise yourself."}
-];
+{id:"village",name:"The Wandering Stranger",symbol:"⌂",desc:"Arrive alone in a small frontier village. A quiet inn, unfamiliar faces, and rumors that something is wrong."},
+{id:"wilds",name:"Lost in the Wilds",symbol:"🌲",desc:"Awaken alone beneath ancient trees. You have little food, no clear path, and signs that something is nearby."},
+{id:"city",name:"The Great City",symbol:"♜",desc:"Begin alone in a vast city of guilds, markets, rival factions, and political secrets."},
+{id:"frontier",name:"The Frozen Frontier",symbol:"❄",desc:"Reach a remote settlement at the edge of a harsh wilderness, where survival comes before trust."},
+{id:"coast",name:"The Forgotten Coast",symbol:"⚓",desc:"Wash ashore near a weather-beaten fishing village with no clear memory of how you arrived."},
+{id:"custom",name:"Create Your Own Beginning",symbol:"✧",desc:"Choose your own place, situation, atmosphere, and opening encounter. Describe it in your own words."}
+]
 let selectedWorld=worlds[0],selectedHero=null,editingId=null,returnToStart=false;
 let library=JSON.parse(localStorage.getItem("hb-character-library")||"null")||[
 {id:"nael",name:"Nael",race:"Elf",class:"Fighter",appearance:"Silver hair, pale green eyes, travel-worn armor, and a thin scar over one brow.",personality:"Disciplined, dry-witted, slow to trust, fiercely protective once committed.",bio:"A former border guard who abandoned an order after its commander betrayed a village.",goals:"Discover who ordered the raid and restore the names of the lost.",secrets:"Nael kept a letter proving the commander was paid by someone in the royal court.",behavior:"Speaks plainly, watches exits, and avoids discussing the past."},
@@ -502,41 +519,47 @@ function hbGenerateCast(){
 }
 
 function startAdventure(){
- // Every New Story receives a newly generated hero, setting, cast and mystery.
- selectedHero=hbGenerateHero();
- selectedWorld=hbGenerateWorld();
- state={...state};
- state.day=1;state.hour=18;state.turn=0;state.place=hbPick(["The Lantern & Thistle","Mossbridge","The Crooked Mile","A roadside shrine","The village of Dunmere"]);
+ activeSaveSlot=null;
+ // Keep the hero explicitly selected in the character picker; only generate one when none was chosen.
+ selectedHero=selectedHero||hbGenerateHero();
+ const zone=selectedWorld;
+ const zonePlaces={village:"The Lantern & Thistle",wilds:"The Old Greenwood",city:"The Lower Market",frontier:"Frostfall Crossing",coast:"The Shale Coast",custom:"A place of your choosing"};
+ state={...state};delete state.__activeSaveSlot;
+ state.day=1;state.hour=18;state.turn=0;state.place=zonePlaces[zone.id]||"The Open Road";
+ const customOpening=$f("fdCustomOpening").value.trim();
+ const writtenBackstory=$f("fdBackstory").value.trim();
  state.character={...selectedHero};
  state.history=[
-  {type:"dm",text:`The first thing you notice is the weather: ${hbPick(["rain tapping against old glass","wind moving through the shutters","a fine silver mist curling beneath the door","snow gathering on the road outside"])}. You are in ${state.place}, in ${selectedWorld.name}. ${selectedWorld.desc}`},
-  {type:"dm",text:`You are ${selectedHero.name}, a ${selectedHero.race} ${selectedHero.class}. ${selectedHero.appearance} ${selectedHero.personality} ${selectedHero.bio} Somewhere ahead lies a reason to keep moving: ${selectedHero.goals}`},
-  {type:"dm",text:`Around you, unfamiliar faces begin to resolve from the room. None of them know what you will become to one another.`}
+  {type:"dm",text:customOpening||`The first thing you notice is ${hbPick(["rain tapping against old glass","wind moving through the shutters","a fine silver mist curling through the trees","snow gathering along the road"])}. You are alone at ${state.place}. ${zone.desc}`},
+  {type:"dm",text:`You are ${selectedHero.name}, a ${selectedHero.race} ${selectedHero.class}. ${selectedHero.appearance} ${selectedHero.personality} ${writtenBackstory||selectedHero.bio} Somewhere ahead lies a reason to keep moving: ${selectedHero.goals}`},
+  {type:"dm",text:`For now, you are on your own. No companions have joined you. The people you meet and the bonds you form will come through the choices you make.`}
  ];
- state.journal=[`A new adventure began in ${selectedWorld.name}.`,selectedHero.bio];
+ state.adventureName=$f("fdAdventureName").value.trim()||"A Tale Yet Untold";
+ state.journal=[`A new adventure began in ${zone.name}.`,writtenBackstory||selectedHero.bio];
  state.inventory=["Travel cloak","Small coin purse","A curious keepsake"];
  state.npcMemory={};state.relationships={};state.worldEvents=[];
- state.activeWorld={...selectedWorld};state.cast=hbGenerateCast();
+ state.activeWorld={...zone};state.cast=[];state.discoveredNPCs=[];state.characterBackstory=writtenBackstory;state.startingZone=zone.id;
  state.storySeed=Math.random().toString(36).slice(2)+Date.now().toString(36);
  state.adventureId="adventure-"+state.storySeed;
  state.pageHistory=state.history.slice(-12);
- save();front.style.display="none";renderStory();toast("A brand-new adventure begins.");
+ save();front.style.display="none";renderStory();toast("A brand-new adventure begins. You start alone.");
 }
-$f("fdContinue").onclick=()=>{let raw=localStorage.getItem("hb-immersive");if(!raw){toast("No saved adventure yet. Start a new story.");return}try{state=JSON.parse(raw);ensureWorldMemory();state.pageHistory=state.pageHistory||state.history.slice(-12);front.style.display="none";renderStory();save();toast("Adventure loaded.")}catch(e){toast("That save could not be loaded.")}};
+$f("fdContinue").onclick=()=>{let raw=localStorage.getItem("hb-immersive");if(!raw){toast("No saved adventure yet. Start a new story.");return}try{state=JSON.parse(raw);activeSaveSlot=Number.isInteger(state.__activeSaveSlot)?state.__activeSaveSlot:null;ensureWorldMemory();state.pageHistory=state.pageHistory||state.history.slice(-12);front.style.display="none";renderStory();save();toast("Adventure loaded.")}catch(e){toast("That save could not be loaded.")}};
 $f("fdNew").onclick=()=>{selectedHero=null;show("fdWorlds");renderWorlds();};
 $f("fdWorldBack").onclick=()=>show("fdHome");
-$f("fdWorldNext").onclick=()=>{if(selectedWorld.id==="custom"){customWorld.name=prompt("Name your world:",customWorld.name)||customWorld.name;customWorld.setting=prompt("Describe your setting:",customWorld.setting)||customWorld.setting;customWorld.conflict=prompt("What conflict drives this story?",customWorld.conflict)||customWorld.conflict;selectedWorld={...selectedWorld,name:customWorld.name,desc:customWorld.setting+" — "+customWorld.conflict}}$f("fdWorldSummary").textContent=selectedWorld.name+" — "+selectedWorld.desc;selectedHero=library[0]||null;$f("fdChosenHero").textContent="A completely new hero will be created when your adventure begins.";show("fdStart")};
+$f("fdWorldNext").onclick=()=>{$f("fdWorldSummary").textContent=selectedWorld.name+" — "+selectedWorld.desc;$f("fdCustomOpeningWrap").hidden=selectedWorld.id!=="custom";$f("fdBackstory").value="";$f("fdCustomOpening").value="";selectedHero=null;$f("fdChosenHero").textContent="A completely new hero will be created when your adventure begins.";show("fdStart")};
 $f("fdPickHero").onclick=()=>{returnToStart=true;renderHeroes();show("fdCharactersPage");};
 $f("fdStartBack").onclick=()=>show("fdWorlds");
 $f("fdBegin").onclick=()=>startAdventure();
 $f("fdCharactersBtn").onclick=()=>{returnToStart=false;renderHeroes();show("fdCharactersPage")};
 $f("fdHeroBack").onclick=()=>{if(returnToStart){show("fdStart");returnToStart=false}else show("fdHome")};
-$f("fdUseHero").onclick=()=>{if(!selectedHero){alert("Select a character first.");return}if(returnToStart){$f("fdChosenHero").textContent=selectedHero.name+" · "+selectedHero.class+" · "+selectedHero.race;show("fdStart");returnToStart=false}else{useHero();toast(selectedHero.name+" selected for your next adventure.")}};
+$f("fdUseHero").onclick=()=>{if(!selectedHero){alert("Select a character first.");return}if(returnToStart){$f("fdChosenHero").textContent=selectedHero.name+" · "+selectedHero.race+" "+selectedHero.class;show("fdStart");returnToStart=false}else{useHero();toast(selectedHero.name+" selected for your next adventure.")}};
 $f("edCancel").onclick=()=>{renderHeroes();show("fdCharactersPage")};
 $f("edSave").onclick=saveEditor;
 front.querySelectorAll("[data-home]").forEach(b=>b.onclick=()=>show("fdHome"));
-$f("fdProfileBtn").onclick=()=>{$f("fdProfileText").textContent="Your adventures and characters are saved on this device. Character templates: "+library.length+". Current adventure: "+(state.activeWorld?.name||"No active adventure")+". Day "+state.day+".";show("fdProfilePage")};
-$f("fdReset").onclick=()=>{if(confirm("Delete the saved adventure on this device? Your character library will remain.")){localStorage.removeItem("hb-immersive");toast("Adventure save cleared.")}};
+function renderSaveSlots(){const box=$f("fdSaveSlots");if(!box)return;const slots=readSaveSlots();box.innerHTML=slots.map((slot,i)=>{let date=slot?.updatedAt?new Date(slot.updatedAt).toLocaleString():"";return `<div class="saveSlot"><h3>Adventure Slot ${i+1}</h3>${slot?`<p><b>${esc(slot.title||"Untitled Adventure")}</b></p><p>${esc(slot.hero||"Unknown hero")} · ${esc(slot.world||"Unknown world")}</p><p>Last saved: ${esc(date)}</p>`:`<p class="emptySlot">Empty — no adventure saved here.</p>`}<div class="slotActions"><button class="cbtn gold" data-slot-save="${i}">${slot?"OVERWRITE":"SAVE HERE"}</button>${slot?`<button class="cbtn back" data-slot-load="${i}">LOAD</button>`:""}</div></div>`}).join("");box.querySelectorAll("[data-slot-save]").forEach(b=>b.onclick=()=>{let i=Number(b.dataset.slotSave),slots=readSaveSlots();if(!state.history||!state.history.length){toast("Start or load an adventure first.");return}if(slots[i]&&!confirm(`Overwrite Adventure Slot ${i+1}? The old adventure in this slot will be permanently replaced.`))return;activeSaveSlot=i;state.__activeSaveSlot=i;if(!save())return;renderSaveSlots();toast(`Saved to Adventure Slot ${i+1}.`)});box.querySelectorAll("[data-slot-load]").forEach(b=>b.onclick=()=>{let i=Number(b.dataset.slotLoad),slot=readSaveSlots()[i];if(!slot?.state)return;state=JSON.parse(JSON.stringify(slot.state));activeSaveSlot=i;state.__activeSaveSlot=i;ensureWorldMemory();save();front.style.display="none";renderStory();toast(`Loaded Adventure Slot ${i+1}.`)});}
+$f("fdProfileBtn").onclick=()=>{$f("fdProfileText").textContent="Your character templates remain separate from your four adventure saves. Autosaving updates only the slot you are currently playing.";renderSaveSlots();show("fdProfilePage")};
+$f("fdReset").onclick=()=>{if(confirm("Clear the current quick-continue autosave? Your four save slots and character library will remain.")){localStorage.removeItem("hb-immersive");activeSaveSlot=null;toast("Current autosave cleared. Your four slots are untouched.")}};
 renderWorlds();renderHeroes();show("fdHome");$f("fdHome").style.display="block";
 })();
 </script></body></html>
